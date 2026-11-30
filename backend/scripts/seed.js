@@ -194,9 +194,9 @@ const products = [
     reviewCount: 83,
     salesCount: 72,
     description: 'Slim high-density lithium-polymer power bank with 22.5W bi-directional USB-C PD, pass-through charging, and smart LED battery readout.',
-    image: 'https://images.unsplash.com/photo-1609592806596-b43bada2f2f8?auto=format&fit=crop&w=900&q=85',
+    image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&h=675&q=85',
     images: [
-      'https://images.unsplash.com/photo-1609592806596-b43bada2f2f8?auto=format&fit=crop&w=900&q=85'
+      'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&h=675&q=85'
     ],
     specs: [
       { label: 'Capacity', value: '10,000 mAh / 37Wh (Flight Safe)' },
