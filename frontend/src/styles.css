@@ -104,16 +104,18 @@ h1.section-title {
   transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
 }
 
-.form-control {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  caret-color: var(--brand-primary);
-  @apply w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-brand;
-  transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), box-shadow var(--duration-fast) var(--ease-ui);
-}
-.form-control:focus {
-  box-shadow: var(--shadow-focus);
+@layer components {
+  .form-control {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    caret-color: var(--brand-primary);
+    @apply w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-brand;
+    transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), box-shadow var(--duration-fast) var(--ease-ui);
+  }
+  .form-control:focus {
+    box-shadow: var(--shadow-focus);
+  }
 }
 
 .form-label {
