@@ -128,7 +128,9 @@ export default function Home() {
               <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6 text-slate-300 sm:max-w-lg">
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-slate-400">Catalog</dt>
-                  <dd className="tabular-nums mt-1 font-display text-xl font-bold text-white sm:text-2xl">12+ Gear</dd>
+                  <dd className="tabular-nums mt-1 font-display text-xl font-bold text-white sm:text-2xl">
+                    {loading ? '...' : loadError ? 'Unavailable' : `${products.length}+ Gear`}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wider text-slate-400">Dispatch</dt>
