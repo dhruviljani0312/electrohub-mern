@@ -15,7 +15,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        value: https://electrohub-frontend.onrender.com
+        value: https://hubelectro.vercel.app,https://electrohub-frontend-058z.onrender.com
 
   - type: web
     name: electrohub-frontend

@@ -73,6 +73,7 @@ function StaticFallback() {
 export default function HeroHardware3D() {
   const pointer = useRef({ x: 0, y: 0 });
   const [canRender3D, setCanRender3D] = useState(false);
+  const [canvasElement, setCanvasElement] = useState(null);
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -85,6 +86,16 @@ export default function HeroHardware3D() {
       setCanRender3D(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!canvasElement) return undefined;
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      setCanRender3D(false);
+    };
+    canvasElement.addEventListener('webglcontextlost', handleContextLost);
+    return () => canvasElement.removeEventListener('webglcontextlost', handleContextLost);
+  }, [canvasElement]);
 
   if (!canRender3D) return <StaticFallback />;
 
@@ -101,7 +112,11 @@ export default function HeroHardware3D() {
         }}
         className="relative h-[340px] w-full overflow-hidden rounded-3xl border border-white/15 bg-slate-950/55 shadow-2xl sm:h-[420px]"
       >
-        <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0.2, 4.4], fov: 42 }}>
+        <Canvas
+          dpr={[1, 1.75]}
+          camera={{ position: [0, 0.2, 4.4], fov: 42 }}
+          onCreated={({ gl }) => setCanvasElement(gl.domElement)}
+        >
           <ambientLight intensity={0.65} />
           <directionalLight position={[4, 5, 4]} intensity={1.4} color="#ffffff" />
           <pointLight position={[-3, -2, 3]} intensity={1.1} color="#6d5dfc" />
