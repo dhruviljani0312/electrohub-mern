@@ -1,0 +1,124 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.container-shell {
+  width: min(1260px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .container-shell {
+    width: min(1260px, calc(100% - 48px));
+  }
+}
+
+.hero-bg {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(91, 75, 255, 0.24), transparent 36%),
+    radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.12), transparent 38%),
+    linear-gradient(135deg, #090e1a 0%, #121c33 100%);
+}
+
+.eyebrow {
+  @apply text-[11px] font-bold uppercase tracking-[0.18em] text-brand;
+}
+
+.section-title {
+  @apply mt-2 font-display font-bold tracking-tight text-ink;
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  line-height: 1.16;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.navlink {
+  color: var(--text-secondary);
+  @apply relative text-sm font-semibold transition-colors duration-150 hover:text-brand;
+}
+
+.navlink-active {
+  color: var(--brand-primary);
+}
+
+.btn-primary {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 hover:border-brand hover:text-brand active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.form-control {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  @apply w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand;
+}
+.form-control:focus {
+  box-shadow: var(--shadow-focus);
+}
+
+.form-label {
+  color: var(--text-primary);
+  @apply block text-sm font-semibold;
+}
+
+.product-card {
+  min-width: 0;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #b7f7df;
+  color: #0f172a;
+}
