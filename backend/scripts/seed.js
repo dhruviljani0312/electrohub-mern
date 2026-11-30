@@ -557,9 +557,9 @@ const products = [
     reviewCount: 51,
     salesCount: 37,
     description: 'High-capacity portable battery provides fast USB-C charging for phones, tablets, and compatible laptops, with a clear battery display.',
-    image: 'https://images.unsplash.com/photo-1609592806596-b43bada2f2f8?auto=format&fit=crop&w=900&q=85',
+    image: 'https://images.unsplash.com/photo-1622445275576-721325763afe?auto=format&fit=crop&w=900&q=85',
     images: [
-      'https://images.unsplash.com/photo-1609592806596-b43bada2f2f8?auto=format&fit=crop&w=900&q=85'
+      'https://images.unsplash.com/photo-1622445275576-721325763afe?auto=format&fit=crop&w=900&q=85'
     ],
     specs: [
       { label: 'Capacity', value: '20,000 mAh' },
