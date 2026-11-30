@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, Search, X, RotateCcw, RefreshCw } from 'lucide-react';
+import { SlidersHorizontal, Search, X, RotateCcw, RefreshCw, Sparkles } from 'lucide-react';
 import api, { errorMessage } from '../api';
 import ProductCard from '../components/ProductCard';
+import Reveal from '../components/Reveal';
 import Breadcrumb from '../components/ui/Breadcrumb';
 import { ProductCardSkeleton } from '../components/ui/Skeleton';
 
@@ -192,15 +193,60 @@ export default function Products() {
     <main id="main-content" className="container-shell min-h-[75vh] py-10">
       <Breadcrumb items={[{ label: 'Shop', to: '/products' }, ...(category !== 'All' ? [{ label: category }] : [])]} />
 
-      <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-6 md:flex-row md:items-end">
-        <div>
-          <h1 className="section-title">Find your everyday favorite.</h1>
-          <p className="mt-2 max-w-xl text-sm text-[var(--text-secondary)]">
-            Filter by category, brand, price ceiling, and customer rating across our verified stock.
-          </p>
-        </div>
+      <Reveal>
+        <section className="relative isolate overflow-hidden rounded-3xl border border-hairline bg-gradient-to-br from-brand/10 via-surface to-emerald-500/10 px-5 py-7 shadow-soft sm:px-8 sm:py-9">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/10 blur-3xl" />
+          <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
+                <Sparkles size={13} aria-hidden="true" /> Curated tech essentials
+              </span>
+              <h1 className="section-title mt-4">
+                Find your everyday <span className="text-brand">favorite.</span>
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                Thoughtful accessories for work, travel, and everything in between. Explore the lineup and find your next upgrade.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-hairline bg-surface/75 px-4 py-3 backdrop-blur-sm sm:min-w-[180px]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">The collection</p>
+              <p className="mt-1 font-display text-lg font-bold text-ink">
+                {loading ? 'Loading…' : loadError ? 'Unavailable' : `${products.length} products`}
+              </p>
+              <p className="text-xs text-[var(--text-secondary)]">Across 6 gear categories</p>
+            </div>
+          </div>
+        </section>
+      </Reveal>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+      <Reveal delay={0.06} className="mt-5">
+        <section aria-label="Browse product categories" className="surface-card p-4 sm:p-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-ink">Browse categories</h2>
+            <span className="text-[11px] text-[var(--text-muted)]">Choose your next upgrade</span>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => updateCategory(c)}
+                className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition duration-200 hover:-translate-y-0.5 ${
+                  category === c
+                    ? 'border-brand bg-brand text-white shadow-soft'
+                    : 'border-hairline bg-surface text-[var(--text-secondary)] hover:border-brand/50 hover:text-brand'
+                }`}
+              >
+                {c === 'All' ? 'All gear' : c}
+              </button>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal delay={0.1} className="mt-5">
+        <div className="surface-card flex flex-wrap items-center gap-2.5 p-3 sm:p-4">
           <div className="relative flex-1 sm:w-64 sm:flex-none">
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -244,29 +290,33 @@ export default function Products() {
             <SlidersHorizontal size={15} /> Filters
           </button>
         </div>
-      </div>
+      </Reveal>
 
       {mobileFiltersOpen && (
-        <div className="surface-card mt-5 p-5 lg:hidden">
-          {filterPanel}
-        </div>
+        <Reveal className="mt-5 lg:hidden">
+          <div className="surface-card p-5">{filterPanel}</div>
+        </Reveal>
       )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[248px_1fr]">
-        <aside className="hidden h-fit lg:sticky lg:top-24 lg:block">
-          <div className="surface-card p-5">{filterPanel}</div>
-        </aside>
+        <Reveal className="hidden h-fit lg:sticky lg:top-24 lg:block">
+          <aside>
+            <div className="surface-card p-5">{filterPanel}</div>
+          </aside>
+        </Reveal>
 
         <section aria-live="polite">
-          <div className="mb-5 flex items-center justify-between text-xs font-medium text-[var(--text-muted)]">
-            <span>
-              {loading
-                ? 'Loading catalog…'
-                : loadError
-                  ? 'Catalog unavailable'
-                : `Showing ${visibleProducts.length} of ${products.length} product${products.length === 1 ? '' : 's'}`}
-            </span>
-          </div>
+          <Reveal className="mb-5">
+            <div className="flex items-center justify-between rounded-xl border border-hairline bg-subtle/50 px-4 py-3 text-xs font-medium text-[var(--text-muted)]">
+              <span>
+                {loading
+                  ? 'Loading catalog…'
+                  : loadError
+                    ? 'Catalog unavailable'
+                    : `Showing ${visibleProducts.length} of ${products.length} product${products.length === 1 ? '' : 's'}`}
+              </span>
+            </div>
+          </Reveal>
 
           {loading ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
