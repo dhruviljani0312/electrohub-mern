@@ -17,9 +17,9 @@ services:
       - key: CLIENT_URL
         value: https://electrohub-frontend.onrender.com
 
-  - type: static
+  - type: web
     name: electrohub-frontend
-    plan: free
+    runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist
