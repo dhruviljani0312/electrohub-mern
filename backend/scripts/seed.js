@@ -305,8 +305,16 @@ const products = [
 
 try {
   await connectDB();
-  await Product.deleteMany({});
-  const insertedProducts = await Product.insertMany(products);
+  const seededProducts = [];
+  let addedProducts = 0;
+  for (const product of products) {
+    let storedProduct = await Product.findOne({ name: product.name });
+    if (!storedProduct) {
+      storedProduct = await Product.create(product);
+      addedProducts += 1;
+    }
+    seededProducts.push(storedProduct);
+  }
 
   const demoAccounts = [
     {
@@ -340,45 +348,43 @@ try {
           isDefault: true
         }
       ],
-      wishlist: [insertedProducts[0]._id, insertedProducts[4]._id]
     }
   ];
 
   let customerUser = null;
+  let addedAccounts = 0;
   for (const acc of demoAccounts) {
-    const hashed = await bcrypt.hash(acc.passwordPlain, 12);
     const existing = await User.findOne({ email: acc.email });
     if (existing) {
-      existing.name = acc.name;
-      existing.password = hashed;
-      existing.role = acc.role;
-      existing.phone = acc.phone;
-      if (acc.addresses) existing.addresses = acc.addresses;
-      if (acc.wishlist) existing.wishlist = acc.wishlist;
-      await existing.save();
-      if (acc.role === 'user') customerUser = existing;
-    } else {
-      const created = await User.create({
-        name: acc.name,
-        email: acc.email,
-        password: hashed,
-        role: acc.role,
-        phone: acc.phone,
-        addresses: acc.addresses || [],
-        wishlist: acc.wishlist || []
-      });
-      if (acc.role === 'user') customerUser = created;
+      if (acc.role === 'user' && existing.role === 'user') customerUser = existing;
+      continue;
     }
+
+    const hashed = await bcrypt.hash(acc.passwordPlain, 12);
+    const created = await User.create({
+      name: acc.name,
+      email: acc.email,
+      password: hashed,
+      role: acc.role,
+      phone: acc.phone,
+      addresses: acc.addresses || [],
+      wishlist: acc.role === 'user'
+        ? [seededProducts[0]._id, seededProducts[4]._id]
+        : []
+    });
+    addedAccounts += 1;
+    if (acc.role === 'user') customerUser = created;
   }
 
   const existingOrdersCount = await Order.countDocuments();
+  let addedOrders = 0;
   if (existingOrdersCount === 0 && customerUser) {
-    const p1 = insertedProducts[0];
-    const p2 = insertedProducts[2];
-    const p3 = insertedProducts[6];
+    const p1 = seededProducts[0];
+    const p2 = seededProducts[2];
+    const p3 = seededProducts[6];
 
     const now = Date.now();
-    await Order.insertMany([
+    const seededOrders = await Order.insertMany([
       {
         user: customerUser._id,
         items: [
@@ -420,9 +426,12 @@ try {
         createdAt: new Date(now - 2 * 86400000)
       }
     ]);
+    addedOrders = seededOrders.length;
   }
 
-  console.log(`Seeded ${insertedProducts.length} products and demo accounts.`);
+  console.log(
+    `Added ${addedProducts} products, ${addedAccounts} demo accounts, and ${addedOrders} sample orders. Existing records were preserved.`
+  );
   process.exit(0);
 } catch (error) {
   console.error(error);
