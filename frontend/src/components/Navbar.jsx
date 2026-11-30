@@ -56,19 +56,19 @@ export default function Navbar() {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--brand-on-primary)]"
       >
         Skip to content
       </a>
 
       <header className="sticky top-0 z-50 border-b border-hairline bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] backdrop-blur-xl">
         <div className="container-shell flex h-[72px] items-center justify-between gap-3">
-          <div className="flex items-center gap-6 lg:gap-8">
+          <div className="flex items-center gap-3 lg:gap-8">
             <Link
               to="/"
-              className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-ink"
+              className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-ink sm:text-xl"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white shadow-soft">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-[var(--brand-on-primary)] shadow-soft">
                 <Zap size={19} />
               </span>
               <span>
@@ -76,7 +76,7 @@ export default function Navbar() {
               </span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
               <NavLink
                 to="/products"
                 className={({ isActive }) => `navlink ${isActive ? 'navlink-active' : ''}`}
@@ -135,7 +135,7 @@ export default function Navbar() {
                 <NavLink
                   to="/admin"
                   className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 rounded-lg bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand transition hover:bg-brand hover:text-white ${isActive ? 'ring-1 ring-brand' : ''}`
+                    `inline-flex items-center gap-1.5 rounded-lg bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand transition hover:bg-brand hover:text-[var(--brand-on-primary)] ${isActive ? 'ring-1 ring-brand' : ''}`
                   }
                 >
                   <Shield size={13} />
@@ -145,7 +145,7 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -172,7 +172,7 @@ export default function Navbar() {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="grid h-10 w-10 place-items-center rounded-xl border border-hairline text-ink transition hover:border-brand hover:text-brand"
+              className="hidden h-10 w-10 place-items-center rounded-xl border border-hairline text-ink transition hover:border-brand hover:text-brand min-[360px]:grid"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -180,7 +180,7 @@ export default function Navbar() {
             <Link
               to="/wishlist"
               aria-label={`Wishlist (${wishlist.length} items)`}
-              className="relative grid h-10 w-10 place-items-center rounded-xl border border-hairline text-ink transition hover:border-brand hover:text-brand"
+              className="relative hidden h-10 w-10 place-items-center rounded-xl border border-hairline text-ink transition hover:border-brand hover:text-brand sm:grid"
             >
               <Heart size={18} />
               {wishlist.length > 0 && (
@@ -197,7 +197,7 @@ export default function Navbar() {
             >
               <ShoppingBag size={18} />
               {cartCount > 0 && (
-                <span className="tabular-nums absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
+                <span className="tabular-nums absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-[var(--brand-on-primary)]">
                   {cartCount}
                 </span>
               )}
@@ -211,7 +211,7 @@ export default function Navbar() {
                   aria-expanded={accountOpen}
                   className="flex h-10 items-center gap-2 rounded-xl border border-hairline bg-surface px-3 text-sm font-semibold text-ink transition hover:border-brand"
                 >
-                  <span className="grid h-6 w-6 place-items-center rounded-lg bg-brand text-xs font-bold text-white">
+                  <span className="grid h-6 w-6 place-items-center rounded-lg bg-brand text-xs font-bold text-[var(--brand-on-primary)]">
                     {user.name?.charAt(0)?.toUpperCase() || 'U'}
                   </span>
                   <span className="max-w-[100px] truncate">{user.name?.split(' ')[0]}</span>
@@ -284,7 +284,7 @@ export default function Navbar() {
 
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-xl border border-hairline text-ink md:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-hairline text-ink lg:hidden"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
@@ -301,7 +301,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-hairline bg-surface md:hidden"
+              className="overflow-hidden border-t border-hairline bg-surface lg:hidden"
             >
               <div className="container-shell flex flex-col gap-2 py-4">
                 <Link
@@ -311,6 +311,24 @@ export default function Navbar() {
                 >
                   All Products
                 </Link>
+                <Link
+                  to="/wishlist"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-subtle"
+                >
+                  Saved Wishlist ({wishlist.length})
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleTheme();
+                    setMobileOpen(false);
+                  }}
+                  className="flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-semibold text-ink hover:bg-subtle min-[360px]:hidden"
+                >
+                  {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                  Switch to {theme === 'dark' ? 'light' : 'dark'} theme
+                </button>
                 <div className="flex flex-wrap gap-1.5 px-3 py-1">
                   {categories.map((cat) => (
                     <Link

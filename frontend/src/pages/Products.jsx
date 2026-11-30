@@ -23,6 +23,7 @@ export default function Products() {
   const [category, setCategory] = useState(params.get('category') || 'All');
   const [brand, setBrand] = useState(params.get('brand') || 'All');
   const [sort, setSort] = useState(params.get('sort') || 'newest');
+  const [minPrice, setMinPrice] = useState(params.get('minPrice') || '');
   const [maxPrice, setMaxPrice] = useState(params.get('maxPrice') || '');
   const [minRating, setMinRating] = useState(params.get('minRating') || '');
   const [inStockOnly, setInStockOnly] = useState(params.get('inStock') === 'true');
@@ -45,6 +46,7 @@ export default function Products() {
     if (category && category !== 'All') query.category = category;
     if (brand && brand !== 'All') query.brand = brand;
     if (sort) query.sort = sort;
+    if (minPrice) query.minPrice = minPrice;
     if (maxPrice) query.maxPrice = maxPrice;
     if (minRating) query.minRating = minRating;
     if (inStockOnly) query.inStock = 'true';
@@ -69,7 +71,7 @@ export default function Products() {
       active = false;
       clearTimeout(timer);
     };
-  }, [search, category, brand, sort, maxPrice, minRating, inStockOnly, reloadKey]);
+  }, [search, category, brand, sort, minPrice, maxPrice, minRating, inStockOnly, reloadKey]);
 
   const updateCategory = (nextCat) => {
     setCategory(nextCat);
@@ -84,6 +86,7 @@ export default function Products() {
     setCategory('All');
     setBrand('All');
     setSort('newest');
+    setMinPrice('');
     setMaxPrice('');
     setMinRating('');
     setInStockOnly(false);
@@ -105,7 +108,7 @@ export default function Products() {
               onClick={() => updateCategory(c)}
               className={`min-h-[40px] rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
                 category === c
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-[var(--brand-on-primary)]'
                   : 'bg-subtle/70 text-[var(--text-secondary)] hover:bg-subtle hover:text-ink'
               }`}
             >
@@ -133,9 +136,24 @@ export default function Products() {
         </select>
       </div>
 
+      <label htmlFor="filter-min-price" className="block text-xs font-bold uppercase tracking-wider text-ink">
+        Minimum Price
+        <input
+          id="filter-min-price"
+          type="number"
+          min="0"
+          max="4000"
+          step="250"
+          value={minPrice}
+          onChange={(e) => setMinPrice(e.target.value)}
+          placeholder="₹0"
+          className="form-control mt-2"
+        />
+      </label>
+
       <div>
         <label htmlFor="filter-price" className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-ink">
-          <span>Max Price</span>
+          <span>Maximum Price</span>
           <span className="tabular-nums text-brand">
             {maxPrice ? `₹${Number(maxPrice).toLocaleString('en-IN')}` : 'Any'}
           </span>
@@ -234,7 +252,7 @@ export default function Products() {
                 onClick={() => updateCategory(c)}
                 className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition duration-200 hover:-translate-y-0.5 ${
                   category === c
-                    ? 'border-brand bg-brand text-white shadow-soft'
+                    ? 'border-brand bg-brand text-[var(--brand-on-primary)] shadow-soft'
                     : 'border-hairline bg-surface text-[var(--text-secondary)] hover:border-brand/50 hover:text-brand'
                 }`}
               >
@@ -276,7 +294,6 @@ export default function Products() {
             className="form-control w-auto min-w-[165px]"
           >
             <option value="newest">Newest arrivals</option>
-            <option value="popular">Most popular</option>
             <option value="rating">Highest rated</option>
             <option value="price-low">Price: Low to high</option>
             <option value="price-high">Price: High to low</option>
@@ -355,7 +372,7 @@ export default function Products() {
             <div className="surface-card py-20 text-center">
               <p className="font-display text-xl font-bold text-ink">No matching accessories</p>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Adjust your price ceiling, category, or search term to explore available inventory.
+                Adjust your price range, category, or search term to explore available inventory.
               </p>
               <button type="button" onClick={resetFilters} className="btn-primary mt-6">
                 Reset filters

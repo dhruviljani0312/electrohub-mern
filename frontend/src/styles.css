@@ -51,7 +51,7 @@ body {
 
 .hero-bg {
   background-color: var(--bg-hero);
-  background-image: radial-gradient(ellipse at 82% 45%, rgba(183, 247, 223, 0.075), transparent 42%);
+  background-image: radial-gradient(ellipse at 82% 45%, rgba(59, 130, 246, 0.12), transparent 42%);
 }
 
 .eyebrow {
@@ -86,25 +86,23 @@ h1.section-title {
   color: var(--brand-primary);
 }
 
-.btn-primary {
-  background-color: var(--brand-primary);
-  color: #ffffff;
-  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
-  transition: background-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
-}
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--brand-hover);
-}
-
-.btn-secondary {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
-  transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
-}
-
 @layer components {
+  .btn-primary {
+    background-color: var(--brand-primary);
+    color: var(--brand-on-primary);
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    transition: background-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--brand-hover);
+  }
+  .btn-secondary {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
+  }
   .form-control {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -116,11 +114,10 @@ h1.section-title {
   .form-control:focus {
     box-shadow: var(--shadow-focus);
   }
-}
-
-.form-label {
-  color: var(--text-primary);
-  @apply block text-sm font-semibold;
+  .form-label {
+    color: var(--text-primary);
+    @apply block text-sm font-semibold;
+  }
 }
 
 .product-card {
@@ -165,7 +162,7 @@ h1.section-title {
 
 ::selection {
   background: var(--brand-primary);
-  color: #ffffff;
+  color: var(--brand-on-primary);
 }
 
 ::-webkit-scrollbar {

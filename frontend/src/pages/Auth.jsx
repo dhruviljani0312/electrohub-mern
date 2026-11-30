@@ -59,7 +59,7 @@ export default function Auth({ mode = 'login' }) {
     <main id="main-content" className="grid min-h-[78vh] place-items-center px-4 py-12">
       <div className="surface-card w-full max-w-md p-6 shadow-soft sm:p-8">
         <div className="mb-6 flex items-center gap-2 font-display text-lg font-bold text-ink">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand text-[var(--brand-on-primary)]">
             <Zap size={18} />
           </span>
           electro<span className="text-brand">hub.</span>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Cpu, ShieldCheck, Zap, ArrowRight } from 'lucide-react';
+import { Cpu, Zap, ArrowRight, PackageCheck } from 'lucide-react';
 import Breadcrumb from '../components/ui/Breadcrumb';
 
 export default function About() {
@@ -8,22 +8,22 @@ export default function About() {
       <Breadcrumb items={[{ label: 'About ElectroHub' }]} />
 
       <div className="hero-bg rounded-3xl p-8 text-white sm:p-12">
-        <span className="text-xs font-bold uppercase tracking-[0.18em] text-mint-bright">
-          Our Engineering Standard
+        <span className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">
+          About ElectroHub
         </span>
         <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold sm:text-5xl">
-          Hardware accessories built around clarity, thermals, and longevity.
+          Everyday accessories for the devices you rely on.
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          ElectroHub curates verified chargers, braided cables, acoustic audio gear, and workstation peripherals so you never have to gamble on generic electronics.
+          Browse chargers, braided cables, audio gear, and workstation accessories with product details and availability shown in the catalog.
         </p>
       </div>
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {[
-          [Zap, 'GaN III Power Efficiency', 'Compact power delivery adapters vetted for cooler thermal operation and universal USB-C PD compatibility.'],
-          [Cpu, 'Transparent Specifications', 'Every SKU lists verified driver sizes, wattage ratings, materials, and real-time warehouse stock levels.'],
-          [ShieldCheck, '2-Year Hardware Care', 'Straightforward warranty coverage backed by our support team and tracked order milestones.']
+          [Zap, 'Browse by category', 'Find chargers, audio, cables, power, computer accessories, and wearables in one catalog.'],
+          [Cpu, 'Product details', 'Review the listed descriptions, prices, specifications, and availability before ordering.'],
+          [PackageCheck, 'Order management', 'Signed-in customers can review their order status and recorded updates in their account.']
         ].map(([Icon, title, body]) => (
           <article key={title} className="surface-card p-6">
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand">

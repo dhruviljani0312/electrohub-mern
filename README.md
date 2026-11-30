@@ -1,11 +1,11 @@
 # ElectroHub — Enterprise Electronics Accessories Platform (MERN)
 
-A full-stack electronics accessories e-commerce platform built with **MongoDB, Express, React, and Node.js**, featuring a complete design system (`DESIGN.md`), interactive 3D hardware showcase, faceted product catalog, customer workspace, and Recharts-powered Admin Studio.
+A full-stack electronics accessories e-commerce platform built with **MongoDB, Express, React, and Node.js**, featuring a tokenized design system, responsive product catalog, customer workspace, and Recharts-powered Admin Studio.
 
 ## Key Features
-- **Design System & Themes:** Tokenized light and dark themes (`src/styles/tokens.css`), fluid typography, accessible focus rings, and `prefers-reduced-motion` support.
-- **Storefront & Discovery:** Interactive 3D Hero (`HeroHardware3D.jsx`), category showcase, instant `Ctrl+K` / `⌘K` search palette, faceted filtering (category, brand, max price, rating, stock), and sorting.
-- **Product Experience:** Multi-image gallery, technical specifications table, live stock indicators, wishlist bookmarking (synced to MongoDB for signed-in users), and authenticated customer reviews.
+- **Design System & Themes:** Tokenized light and dark themes, responsive layouts, accessible focus rings, and `prefers-reduced-motion` support.
+- **Storefront & Discovery:** Product category showcase, instant `Ctrl+K` / `⌘K` search palette, faceted filtering (category, brand, max price, rating, stock), and sorting.
+- **Product Experience:** Multi-image gallery, technical specifications table, stock indicators, wishlist bookmarking (synced to MongoDB for signed-in users), and customer-submitted reviews.
 - **Cart & Checkout:** Persistent cart with live toast feedback, saved delivery address picker, standard/express delivery options, and accessible inline form validation.
 - **Customer Dashboard (`/account`, `/orders`, `/wishlist`):** Profile management, password change, saved delivery addresses, wishlist, and order tracking timeline modal.
 - **Admin Studio (`/admin`):** Revenue & inventory Recharts analytics, animated KPI counters, low-stock alerts, product CRUD modal, order status pipeline updates, customer directory, and CSV export.
@@ -38,7 +38,9 @@ npm run dev
 Frontend runs at `http://localhost:5173`.
 
 ### Local Demo Accounts
-Running `npm run seed` inside `backend/` seeds 12 electronics accessories, sample orders, and local demo accounts documented in [DEMO_CREDENTIALS.txt](./DEMO_CREDENTIALS.txt) (change or remove demo accounts before production deployment).
+Running `npm run seed` inside `backend/` adds the product catalog without creating demo customers or sample orders. Register through the storefront to create a customer account. To bootstrap a new administrator, optionally set `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, and a private `SEED_ADMIN_PASSWORD` of at least 12 characters in `backend/.env` before running the seed command. Existing accounts are not modified.
+
+The contact form is not connected to a support inbox yet and does not send or store submissions. Do not enter sensitive personal information there until a delivery destination is configured.
 
 ## 2. Environment Variables
 

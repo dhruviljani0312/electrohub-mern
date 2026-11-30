@@ -19,29 +19,10 @@ const categories = [
   { name: 'Wearables', desc: 'Quick-release bands & watch gear', icon: Watch }
 ];
 
-const testimonials = [
-  {
-    name: 'Aarav Patel',
-    role: 'Product Designer',
-    quote: 'The 65W GaN hub replaced three bulky laptop bricks in my backpack. Build quality feels truly flagship.',
-    product: 'MagCharge 65W GaN Desktop Hub'
-  },
-  {
-    name: 'Meera Krishnan',
-    role: 'Software Engineer',
-    quote: 'Order tracking was transparent from warehouse scan to doorstep, and the Keychron board arrived factory-sealed.',
-    product: 'Tactile Mechanical RGB Keyboard'
-  },
-  {
-    name: 'Siddharth Rao',
-    role: 'Audio Producer',
-    quote: 'Clean pricing, authentic brands, and zero clutter. ElectroHub is my default for workstation upgrades.',
-    product: 'Sonic Pro Wireless Headphones'
-  }
-];
-
 export default function Home() {
   const [products, setProducts] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [reviewsError, setReviewsError] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -66,18 +47,40 @@ export default function Home() {
     };
   }, [reloadKey]);
 
+  useEffect(() => {
+    let active = true;
+    api.get('/products/reviews/featured')
+      .then((response) => {
+        if (active) setReviews(response.data);
+      })
+      .catch((err) => {
+        if (active) setReviewsError(errorMessage(err));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const showcased = useMemo(() => {
-    if (activeTab === 'trending') {
-      return [...products].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 4);
+    if (activeTab === 'top-rated') {
+      return products
+        .filter((product) => product.reviewCount > 0)
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 4);
     }
     if (activeTab === 'new') {
-      return products.filter((p) => p.badge === 'New' || p.badge === 'Trending').slice(0, 4);
+      return products.filter((p) => p.badge === 'New').slice(0, 4);
     }
     if (activeTab === 'deals') {
       return products.filter((p) => p.originalPrice > p.price).slice(0, 4);
     }
     return products.filter((p) => p.featured).slice(0, 4);
   }, [products, activeTab]);
+
+  const offerPercent = useMemo(() => products.reduce((largest, product) => {
+    if (!['Chargers', 'Computer'].includes(product.category) || product.originalPrice <= product.price) return largest;
+    return Math.max(largest, Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100));
+  }, 0), [products]);
 
   return (
     <main id="main-content">
@@ -86,7 +89,7 @@ export default function Home() {
         <div className="container-shell grid items-center gap-10 py-14 lg:min-h-[600px] lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div className="relative z-10">
             <Reveal>
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-mint-bright">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-blue-300">
                 <Sparkles size={13} /> Precision Hardware Storefront
               </span>
             </Reveal>
@@ -96,7 +99,7 @@ export default function Home() {
                 className="mt-6 font-display font-bold tracking-tight text-white"
                 style={{ fontSize: 'clamp(2.3rem, 4.6vw, 4.25rem)', lineHeight: 1.04 }}
               >
-                The right gear for <span className="text-mint-bright">better setups.</span>
+                The right gear for <span className="text-blue-300">better setups.</span>
               </h1>
             </Reveal>
 
@@ -110,7 +113,7 @@ export default function Home() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   to="/products"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-mint-bright px-6 py-3 text-sm font-bold text-slate-950 transition hover:-translate-y-0.5 hover:bg-white"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-blue-300 px-6 py-3 text-sm font-bold text-slate-950 transition hover:-translate-y-0.5 hover:bg-white"
                 >
                   Shop all gear <ArrowUpRight size={17} />
                 </Link>
@@ -132,12 +135,12 @@ export default function Home() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wider text-slate-400">Dispatch</dt>
-                  <dd className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">24-Hr Ship</dd>
+                  <dt className="text-xs uppercase tracking-wider text-slate-400">Payment</dt>
+                  <dd className="mt-1 font-display text-lg font-bold text-white sm:text-xl">Cash on delivery</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wider text-slate-400">Warranty</dt>
-                  <dd className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">2-Yr Care</dd>
+                  <dt className="text-xs uppercase tracking-wider text-slate-400">Account</dt>
+                  <dd className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">Order tracking</dd>
                 </div>
               </dl>
             </Reveal>
@@ -196,7 +199,7 @@ export default function Home() {
             <div role="group" aria-label="Filter product collection" className="flex flex-wrap gap-2">
               {[
                 ['featured', 'Featured'],
-                ['trending', 'Best Sellers'],
+                ['top-rated', 'Top Rated'],
                 ['new', 'New Arrivals'],
                 ['deals', 'Special Offers']
               ].map(([id, label]) => (
@@ -207,7 +210,7 @@ export default function Home() {
                   onClick={() => setActiveTab(id)}
                   className={`min-h-[44px] rounded-lg px-4 py-2 text-xs font-semibold transition ${
                     activeTab === id
-                      ? 'bg-brand text-white shadow-xs'
+                      ? 'bg-brand text-[var(--brand-on-primary)] shadow-xs'
                       : 'border border-hairline bg-surface text-[var(--text-secondary)] hover:text-ink'
                   }`}
                 >
@@ -259,20 +262,22 @@ export default function Home() {
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
         <Reveal className="hero-bg flex min-h-[300px] flex-col justify-between rounded-2xl p-8 text-white sm:p-10">
             <div>
-              <span className="inline-block rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-mint-bright">
+              <span className="inline-block rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-300">
                 Workstation Upgrade Offer
               </span>
               <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">
-                Save up to 31% on GaN chargers & mechanical input gear.
+                {offerPercent > 0
+                  ? `Save up to ${offerPercent}% on selected chargers & computer gear.`
+                  : 'Explore chargers and computer gear for your setup.'}
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
-                Every order includes verified inventory stock reservation, real-time shipment milestone tracking, and free standard delivery.
+                Browse current prices and availability, then choose a delivery option at checkout.
               </p>
             </div>
             <div className="mt-7">
               <Link
                 to="/products?category=Chargers"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-mint-bright px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-white"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-blue-300 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-white"
               >
                 Shop GaN Chargers <ArrowRight size={16} />
               </Link>
@@ -282,8 +287,8 @@ export default function Home() {
           <div className="divide-y divide-hairline border-y border-hairline">
             {[
               [Truck, 'Express & Free Standard Delivery', 'Free standard shipping on every order, or upgrade to Express Priority at checkout.'],
-              [ShieldCheck, 'Protected Account & Stock', 'Atomic inventory checks prevent overselling and keep order records accurate.'],
-              [Headphones, 'Dedicated Support Team', 'Need compatibility help? Reach our hardware specialists via the Support hub.']
+              [ShieldCheck, 'Stock checked at checkout', 'Product availability is checked again when an order is placed.'],
+              [Headphones, 'Order status in your account', 'Review the recorded status and updates for orders placed through your account.']
             ].map(([Icon, title, desc], i) => (
               <Reveal key={title} delay={i * 0.05}>
                 <div className="flex items-start gap-4 py-5">
@@ -299,43 +304,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Customer Reviews */}
-      <section className="container-shell pb-8">
-        <Reveal>
-          <h2 className="section-title">A little more joy in the everyday</h2>
-        </Reveal>
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <Reveal className="flex flex-col justify-between">
-            <div>
-              <div className="flex gap-1 text-amber-500" aria-label="5 out of 5 stars">
-                {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} className="fill-current" />)}
-              </div>
-              <blockquote className="mt-5 font-display text-xl font-medium leading-relaxed text-ink sm:text-2xl">
-                “{testimonials[0].quote}”
-              </blockquote>
-            </div>
-            <p className="mt-6 text-sm font-semibold text-ink">
-              {testimonials[0].name}
-              <span className="ml-2 font-normal text-[var(--text-muted)]">{testimonials[0].role} · {testimonials[0].product}</span>
-            </p>
+      {(reviews.length > 0 || reviewsError) && (
+        <section className="container-shell pb-8">
+          <Reveal>
+            <h2 className="section-title">Reviews from shoppers</h2>
           </Reveal>
-          <div className="divide-y divide-hairline border-y border-hairline">
-            {testimonials.slice(1).map((t, i) => (
-              <Reveal key={t.name} delay={i * 0.06}>
-                <blockquote className="py-5">
-                  <div className="flex gap-1 text-amber-500" aria-label="5 out of 5 stars">
-                    {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={12} className="fill-current" />)}
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">“{t.quote}”</p>
-                  <p className="mt-3 text-xs font-semibold text-ink">
-                    {t.name}<span className="ml-2 font-normal text-[var(--text-muted)]">{t.role}</span>
-                  </p>
-                </blockquote>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+          {reviewsError ? (
+            <p role="alert" className="mt-5 rounded-xl border border-hairline p-4 text-sm text-[var(--text-secondary)]">
+              Customer reviews could not be loaded: {reviewsError}
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {reviews.map((review, index) => (
+                <Reveal key={review._id} delay={index * 0.05}>
+                  <article className="surface-card h-full p-5">
+                    <div className="flex items-center gap-1 text-amber-500" aria-label={`${review.rating} out of 5 stars`}>
+                      {Array.from({ length: review.rating }, (_, star) => (
+                        <Star key={star} size={13} className="fill-current" />
+                      ))}
+                    </div>
+                    <blockquote className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      “{review.comment}”
+                    </blockquote>
+                    <div className="mt-5 border-t border-hairline pt-3">
+                      <p className="text-sm font-semibold text-ink">{review.name}</p>
+                      <Link
+                        to={`/products/${review.productId}`}
+                        className="mt-1 block truncate text-xs text-brand hover:underline"
+                      >
+                        {review.productName}
+                      </Link>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </main>
   );
 }

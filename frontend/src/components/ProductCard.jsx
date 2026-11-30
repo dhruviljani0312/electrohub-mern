@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Star, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useStore } from '../context/StoreContext';
+import ProductImage from './ProductImage';
 
 export default function ProductCard({ product, index = 0 }) {
   const { addToCart, isWishlisted, toggleWishlist } = useStore();
   const [justAdded, setJustAdded] = useState(false);
 
   const wishlisted = isWishlisted(product._id);
+  const hasReviews = Number(product.reviewCount) > 0;
+  const showBadge = product.badge && !['Bestseller', 'Trending'].includes(product.badge);
   const hasDiscount = product.originalPrice > product.price;
   const discountPct = hasDiscount
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -30,7 +33,7 @@ export default function ProductCard({ product, index = 0 }) {
     >
       <div className="product-card-image relative overflow-hidden rounded-[10px]">
         <Link to={`/products/${product._id}`} className="block aspect-[4/3] overflow-hidden">
-          <img
+          <ProductImage
             src={product.image}
             alt={product.name}
             loading="lazy"
@@ -39,7 +42,7 @@ export default function ProductCard({ product, index = 0 }) {
         </Link>
 
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
-          {product.badge && (
+          {showBadge && (
             <span className="rounded-md bg-slate-900/90 px-2 py-1 text-[11px] font-semibold text-white">
               {product.badge}
             </span>
@@ -71,10 +74,12 @@ export default function ProductCard({ product, index = 0 }) {
             <span className="truncate font-medium text-[var(--text-secondary)]">
               {product.brand || product.category}
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-ink" aria-label={`${(product.rating || 4.7).toFixed(1)} out of 5 stars`}>
-              <Star size={12} aria-hidden="true" className="fill-amber-400 text-amber-500" />
-              <span className="tabular-nums">{(product.rating || 4.7).toFixed(1)}</span>
-            </span>
+            {hasReviews && (
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-ink" aria-label={`${product.rating.toFixed(1)} out of 5 stars`}>
+                <Star size={12} aria-hidden="true" className="fill-amber-400 text-amber-500" />
+                <span className="tabular-nums">{product.rating.toFixed(1)}</span>
+              </span>
+            )}
           </div>
 
           <Link
@@ -124,7 +129,7 @@ export default function ProductCard({ product, index = 0 }) {
             className={`inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
               justAdded
                 ? 'bg-emerald-600 text-white'
-                : 'bg-brand text-white hover:bg-brand-hover'
+                : 'bg-brand text-[var(--brand-on-primary)] hover:bg-brand-hover'
             }`}
           >
             {justAdded ? <Check size={15} /> : <ShoppingBag size={15} />}

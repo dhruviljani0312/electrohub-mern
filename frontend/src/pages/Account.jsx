@@ -139,7 +139,7 @@ export default function Account() {
               onClick={() => setTab(id)}
               className={`flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
                 tab === id
-                  ? 'bg-brand text-white'
+                  ? 'bg-brand text-[var(--brand-on-primary)]'
                   : 'surface-card text-[var(--text-secondary)] hover:text-ink'
               }`}
             >

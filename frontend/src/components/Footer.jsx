@@ -1,33 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Zap, ShieldCheck, Truck, Headphones } from 'lucide-react';
-import { useState } from 'react';
-import { useStore } from '../context/StoreContext';
+import { Zap, ShieldCheck, Truck, Headphones, ArrowRight } from 'lucide-react';
 
 export default function Footer() {
-  const [email, setEmail] = useState('');
-  const { pushToast } = useStore();
-
-  const subscribe = (e) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes('@')) {
-      pushToast({ tone: 'error', title: 'Enter a valid email address' });
-      return;
-    }
-    pushToast({
-      tone: 'success',
-      title: 'Subscribed to ElectroHub Dispatch',
-      description: 'You will receive new hardware drops and product care tips.'
-    });
-    setEmail('');
-  };
-
   return (
     <footer className="mt-20 border-t border-hairline bg-surface">
       <div className="container-shell py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
           <div>
             <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-bold text-ink">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-[var(--brand-on-primary)]">
                 <Zap size={19} />
               </span>
               <span>
@@ -35,17 +16,17 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
-              Precision-built chargers, studio audio, and ergonomic workstation gear engineered for daily reliability.
+              Shop charging, audio, and workspace accessories across the ElectroHub catalog.
             </p>
             <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Truck size={14} className="text-brand" /> Free standard shipping
+                <Truck size={14} className="text-brand" /> Delivery options at checkout
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-emerald-500" /> Verified stock
+                <ShieldCheck size={14} className="text-emerald-500" /> Stock shown on products
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Headphones size={14} className="text-brand" /> 2-year hardware care
+                <Headphones size={14} className="text-brand" /> Order status in your account
               </span>
             </div>
           </div>
@@ -75,24 +56,13 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink">Hardware Dispatch</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-ink">Explore ElectroHub</h3>
             <p className="mt-3 text-sm text-[var(--text-secondary)]">
-              Get product restock alerts and desk setup engineering notes.
+              Browse the live catalog for current products, pricing, and availability.
             </p>
-            <form onSubmit={subscribe} className="mt-3 flex gap-2">
-              <label htmlFor="footer-newsletter" className="sr-only">Email address</label>
-              <input
-                id="footer-newsletter"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="form-control flex-1"
-              />
-              <button type="submit" className="btn-primary shrink-0 px-4">
-                Join
-              </button>
-            </form>
+            <Link to="/products" className="btn-secondary mt-4">
+              Browse products <ArrowRight size={15} />
+            </Link>
           </div>
         </div>
 

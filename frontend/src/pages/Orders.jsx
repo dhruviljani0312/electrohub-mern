@@ -4,6 +4,7 @@ import { Package, Truck, CheckCircle2, Clock, XCircle, Eye } from 'lucide-react'
 import api, { errorMessage } from '../api';
 import Breadcrumb from '../components/ui/Breadcrumb';
 import Modal from '../components/ui/Modal';
+import ProductImage from '../components/ProductImage';
 import { OrderSkeleton } from '../components/ui/Skeleton';
 
 const STEPS = ['Placed', 'Processing', 'Shipped', 'Delivered'];
@@ -138,7 +139,7 @@ export default function Orders() {
               </div>
               <h2 className="mt-4 font-display text-xl font-bold text-ink">No orders yet</h2>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Once you place an order, its real-time tracking timeline appears here.
+                Your order status and its recorded updates will appear here after checkout.
               </p>
               <Link to="/products" className="btn-primary mt-6">
                 Start shopping
@@ -163,7 +164,7 @@ export default function Orders() {
                   <div key={idx} className="flex items-center justify-between gap-3 p-3">
                     <div className="flex items-center gap-3">
                       {item.image && (
-                        <img src={item.image} alt={item.name} className="h-11 w-11 rounded-lg object-cover" />
+                        <ProductImage src={item.image} alt={item.name} className="h-11 w-11 rounded-lg object-cover" />
                       )}
                       <div>
                         <p className="font-semibold text-ink">{item.name}</p>

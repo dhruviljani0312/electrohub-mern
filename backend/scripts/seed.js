@@ -3,7 +3,6 @@ import bcrypt from 'bcryptjs';
 import connectDB from '../config/db.js';
 import Product from '../models/Product.js';
 import User from '../models/User.js';
-import Order from '../models/Order.js';
 
 const products = [
   {
@@ -14,10 +13,6 @@ const products = [
     originalPrice: 3299,
     stock: 24,
     featured: true,
-    badge: 'Bestseller',
-    rating: 4.8,
-    reviewCount: 142,
-    salesCount: 86,
     description: 'Studio-tuned 40mm dynamic drivers with hybrid active noise cancellation, memory foam ear cushions, and 38-hour USB-C battery life for deep focus.',
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -40,10 +35,6 @@ const products = [
     originalPrice: 1999,
     stock: 32,
     featured: true,
-    badge: 'Trending',
-    rating: 4.7,
-    reviewCount: 94,
-    salesCount: 64,
     description: 'Anodized aluminum acoustic chassis delivering 360-degree room-filling clarity, IPX7 waterproof protection, and 16 hours of playback.',
     image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -65,10 +56,6 @@ const products = [
     originalPrice: 1199,
     stock: 50,
     featured: true,
-    badge: 'Bestseller',
-    rating: 4.9,
-    reviewCount: 218,
-    salesCount: 150,
     description: 'Gallium Nitride (GaN II) ultra-compact wall adapter engineered for cool, high-efficiency PD 3.0 fast charging across phones, tablets, and ultrabooks.',
     image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -78,7 +65,7 @@ const products = [
     specs: [
       { label: 'Max Output', value: '30W USB-C PD 3.0 / PPS' },
       { label: 'Technology', value: 'GaN II Thermal Shield' },
-      { label: 'Dimensions', value: '32 × 32 × 36 mm' },
+      { label: 'Dimensions', value: '32 Ã— 32 Ã— 36 mm' },
       { label: 'Safety', value: 'Over-voltage & surge guard' }
     ]
   },
@@ -90,10 +77,6 @@ const products = [
     originalPrice: 549,
     stock: 80,
     featured: false,
-    badge: 'Sale',
-    rating: 4.6,
-    reviewCount: 165,
-    salesCount: 192,
     description: 'Double-braided nylon 100W E-Marker cable tested for 30,000+ bends with CNC-machined aluminum strain relief collars.',
     image: 'https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -114,10 +97,6 @@ const products = [
     originalPrice: 2499,
     stock: 28,
     featured: true,
-    badge: 'New',
-    rating: 4.8,
-    reviewCount: 78,
-    salesCount: 52,
     description: 'Featherweight 4.2g true wireless earbuds featuring custom 11mm ceramic drivers, clear voice pickup mics, and a pocketable wireless charging case.',
     image: 'https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -139,10 +118,6 @@ const products = [
     originalPrice: 999,
     stock: 40,
     featured: false,
-    badge: 'Bestseller',
-    rating: 4.7,
-    reviewCount: 112,
-    salesCount: 95,
     description: 'Sculpted ergonomic mouse with silent micro-switches, magnetic precision scroll wheel, and multi-device Bluetooth switching across 3 systems.',
     image: 'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -150,7 +125,7 @@ const products = [
       'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=85'
     ],
     specs: [
-      { label: 'Sensor DPI', value: '400 – 4000 DPI Adjustable' },
+      { label: 'Sensor DPI', value: '400 â€“ 4000 DPI Adjustable' },
       { label: 'Multi-Host', value: 'Up to 3 Devices (BT + 2.4GHz)' },
       { label: 'Battery', value: 'USB-C Rechargeable (70 Days)' },
       { label: 'Clicks', value: 'Silent Tactile Switches' }
@@ -164,10 +139,6 @@ const products = [
     originalPrice: 3499,
     stock: 8,
     featured: true,
-    badge: 'Trending',
-    rating: 4.9,
-    reviewCount: 186,
-    salesCount: 110,
     description: '75% hot-swappable aluminum mechanical keyboard with pre-lubed tactile switches, gasket mount acoustics, and Mac/Windows dual layout.',
     image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -189,10 +160,6 @@ const products = [
     originalPrice: 1699,
     stock: 35,
     featured: false,
-    badge: 'Sale',
-    rating: 4.6,
-    reviewCount: 83,
-    salesCount: 72,
     description: 'Slim high-density lithium-polymer power bank with 22.5W bi-directional USB-C PD, pass-through charging, and smart LED battery readout.',
     image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&h=675&q=85',
     images: [
@@ -213,10 +180,6 @@ const products = [
     originalPrice: 1399,
     stock: 22,
     featured: false,
-    badge: '',
-    rating: 4.5,
-    reviewCount: 54,
-    salesCount: 41,
     description: 'Precision CNC-milled aerospace aluminum riser with 6 ergonomic tilt angles, silicone anti-slip pads, and open airflow cooling.',
     image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -226,7 +189,7 @@ const products = [
       { label: 'Compatibility', value: '11" to 16" Laptops & Tablets' },
       { label: 'Material', value: '4mm Sandblasted Aluminum' },
       { label: 'Load Capacity', value: 'Up to 8 kg' },
-      { label: 'Folded Size', value: '240 × 45 × 12 mm' }
+      { label: 'Folded Size', value: '240 Ã— 45 Ã— 12 mm' }
     ]
   },
   {
@@ -237,10 +200,6 @@ const products = [
     originalPrice: 799,
     stock: 60,
     featured: false,
-    badge: 'New',
-    rating: 4.5,
-    reviewCount: 47,
-    salesCount: 38,
     description: 'Breathable fluoroelastomer and woven nylon dual strap bundle with quick-release titanium-finish lugs for all-day comfort.',
     image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -249,7 +208,7 @@ const products = [
     specs: [
       { label: 'Lug Width', value: '20mm / 22mm Quick-Release' },
       { label: 'Materials', value: 'Fluoroelastomer + Woven Nylon' },
-      { label: 'Wrist Fit', value: '140mm – 215mm' },
+      { label: 'Wrist Fit', value: '140mm â€“ 215mm' },
       { label: 'Pack Contents', value: '2 Straps (Sport + Everyday)' }
     ]
   },
@@ -261,17 +220,13 @@ const products = [
     originalPrice: 2799,
     stock: 6,
     featured: false,
-    badge: 'New',
-    rating: 4.8,
-    reviewCount: 39,
-    salesCount: 34,
     description: '3-port 65W GaN desktop charging station capable of powering a MacBook Air, phone, and earbuds simultaneously from one sleek block.',
     image: 'https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=900&q=85',
     images: [
       'https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=900&q=85'
     ],
     specs: [
-      { label: 'Ports', value: '2× USB-C PD + 1× USB-A QC' },
+      { label: 'Ports', value: '2Ã— USB-C PD + 1Ã— USB-A QC' },
       { label: 'Total Output', value: '65W Dynamic Power Sharing' },
       { label: 'Cord Length', value: '1.5m Detachable AC Cable' },
       { label: 'Warranty', value: '2 Years ElectroHub Care' }
@@ -285,10 +240,6 @@ const products = [
     originalPrice: 2199,
     stock: 19,
     featured: false,
-    badge: 'Trending',
-    rating: 4.7,
-    reviewCount: 61,
-    salesCount: 57,
     description: '4K 60Hz HDMI, 100W PD pass-through, Gigabit Ethernet, and dual USB 3.2 Gen 2 ports in a pocket-ready anodized aluminum shell.',
     image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -309,10 +260,6 @@ const products = [
     originalPrice: 5499,
     stock: 18,
     featured: true,
-    badge: 'New',
-    rating: 4.8,
-    reviewCount: 67,
-    salesCount: 39,
     description: 'Comfort-fit over-ear headphones with adaptive noise cancellation, multipoint Bluetooth, and up to 40 hours of listening between charges.',
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -334,10 +281,6 @@ const products = [
     originalPrice: 2999,
     stock: 26,
     featured: false,
-    badge: 'Trending',
-    rating: 4.7,
-    reviewCount: 58,
-    salesCount: 46,
     description: 'Compact stereo speaker with punchy bass, clear vocals, IP67 dust and water resistance, and a detachable carry loop for travel.',
     image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -359,10 +302,6 @@ const products = [
     originalPrice: 3999,
     stock: 14,
     featured: false,
-    badge: 'Bestseller',
-    rating: 4.6,
-    reviewCount: 42,
-    salesCount: 31,
     description: 'Plug-and-play USB condenser microphone with a cardioid pickup pattern, onboard gain control, and a desktop stand for calls and recordings.',
     image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -383,10 +322,6 @@ const products = [
     originalPrice: 3499,
     stock: 21,
     featured: true,
-    badge: 'New',
-    rating: 4.8,
-    reviewCount: 36,
-    salesCount: 28,
     description: 'Four-port GaN wall charger with smart power sharing for laptops, phones, and accessories, replacing multiple adapters in your travel kit.',
     image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -395,7 +330,7 @@ const products = [
     ],
     specs: [
       { label: 'Maximum Output', value: '100W USB-C PD' },
-      { label: 'Ports', value: '3× USB-C + 1× USB-A' },
+      { label: 'Ports', value: '3Ã— USB-C + 1Ã— USB-A' },
       { label: 'Power Sharing', value: 'Automatic multi-device distribution' },
       { label: 'Safety', value: 'Over-temperature and surge protection' }
     ]
@@ -408,10 +343,6 @@ const products = [
     originalPrice: 3199,
     stock: 17,
     featured: false,
-    badge: 'Sale',
-    rating: 4.6,
-    reviewCount: 29,
-    salesCount: 22,
     description: 'Foldable magnetic charging stand keeps a phone, earbuds, and smartwatch powered from one compact USB-C connection at home or away.',
     image: 'https://images.unsplash.com/photo-1618410320928-25228d811631?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -432,10 +363,6 @@ const products = [
     originalPrice: 899,
     stock: 54,
     featured: false,
-    badge: 'Bestseller',
-    rating: 4.7,
-    reviewCount: 73,
-    salesCount: 101,
     description: 'Durable 2-metre braided USB-C cable supports high-wattage laptop charging and dependable everyday data transfer.',
     image: 'https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -456,10 +383,6 @@ const products = [
     originalPrice: 7499,
     stock: 9,
     featured: true,
-    badge: 'New',
-    rating: 4.8,
-    reviewCount: 24,
-    salesCount: 16,
     description: 'Desktop docking station expands a single laptop connection into high-speed storage, wired networking, displays, and everyday USB accessories.',
     image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -480,10 +403,6 @@ const products = [
     originalPrice: 4299,
     stock: 13,
     featured: false,
-    badge: 'Trending',
-    rating: 4.7,
-    reviewCount: 45,
-    salesCount: 33,
     description: '4K webcam with autofocus, dual noise-reducing microphones, and a privacy shutter for sharp video calls and remote presentations.',
     image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -504,10 +423,6 @@ const products = [
     originalPrice: 3599,
     stock: 11,
     featured: false,
-    badge: 'Sale',
-    rating: 4.5,
-    reviewCount: 31,
-    salesCount: 19,
     description: 'Adjustable dual-screen desk mount frees workspace and lets you set comfortable monitor height, tilt, and viewing angle.',
     image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -528,10 +443,6 @@ const products = [
     originalPrice: 1599,
     stock: 34,
     featured: false,
-    badge: 'Bestseller',
-    rating: 4.7,
-    reviewCount: 62,
-    salesCount: 48,
     description: 'Comfort-contoured wireless mouse with quiet-click buttons, adjustable precision tracking, and Bluetooth plus USB receiver connectivity.',
     image: 'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -552,10 +463,6 @@ const products = [
     originalPrice: 3999,
     stock: 20,
     featured: true,
-    badge: 'Bestseller',
-    rating: 4.8,
-    reviewCount: 51,
-    salesCount: 37,
     description: 'High-capacity portable battery provides fast USB-C charging for phones, tablets, and compatible laptops, with a clear battery display.',
     image: 'https://images.unsplash.com/photo-1566554738544-d962991c3fee?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -564,7 +471,7 @@ const products = [
     specs: [
       { label: 'Capacity', value: '20,000 mAh' },
       { label: 'USB-C Output', value: 'Up to 65W PD' },
-      { label: 'Ports', value: '2× USB-C + 1× USB-A' },
+      { label: 'Ports', value: '2Ã— USB-C + 1Ã— USB-A' },
       { label: 'Display', value: 'Live battery percentage' }
     ]
   },
@@ -576,10 +483,6 @@ const products = [
     originalPrice: 1099,
     stock: 42,
     featured: false,
-    badge: 'New',
-    rating: 4.5,
-    reviewCount: 27,
-    salesCount: 18,
     description: 'Two lightweight quick-release watch bands give you a breathable option for workouts and a comfortable finish for everyday wear.',
     image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85',
     images: [
@@ -596,7 +499,7 @@ const products = [
 
 try {
   await connectDB();
-  const seededProducts = [];
+
   let addedProducts = 0;
   for (const product of products) {
     let storedProduct = await Product.findOne({ name: product.name });
@@ -604,125 +507,38 @@ try {
       storedProduct = await Product.create(product);
       addedProducts += 1;
     }
-    seededProducts.push(storedProduct);
   }
 
-  const demoAccounts = [
-    {
-      name: 'Alex Mercer (Admin)',
-      email: 'admin@electrohub.dev',
-      passwordPlain: 'Admin@1234',
-      role: 'admin',
-      phone: '+91 98765 00001'
-    },
-    {
-      name: 'Priya Nair (Operations Staff)',
-      email: 'staff@electrohub.dev',
-      passwordPlain: 'Staff@1234',
-      role: 'admin',
-      phone: '+91 98765 00002'
-    },
-    {
-      name: 'Rohan Sharma (Customer)',
-      email: 'customer@electrohub.dev',
-      passwordPlain: 'Customer@1234',
-      role: 'user',
-      phone: '+91 98765 43210',
-      addresses: [
-        {
-          label: 'Home',
-          fullName: 'Rohan Sharma',
-          phone: '+91 98765 43210',
-          address: '402 Titanium Residency, SG Highway',
-          city: 'Ahmedabad',
-          postalCode: '380054',
-          isDefault: true
-        }
-      ],
+  const seedAdminName = process.env.SEED_ADMIN_NAME?.trim();
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const seedAdminValues = [seedAdminName, seedAdminEmail, seedAdminPassword];
+  const seedAdminConfigured = seedAdminValues.some(Boolean);
+  let adminAccountCreated = false;
+
+  if (seedAdminConfigured) {
+    if (seedAdminValues.some((value) => !value))
+      throw new Error('Set SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, and SEED_ADMIN_PASSWORD together.');
+    if (seedAdminPassword.length < 12)
+      throw new Error('SEED_ADMIN_PASSWORD must be at least 12 characters long.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(seedAdminEmail))
+      throw new Error('SEED_ADMIN_EMAIL must be a valid email address.');
+
+    const existingAdmin = await User.findOne({ email: seedAdminEmail });
+    if (existingAdmin && existingAdmin.role !== 'admin')
+      throw new Error('The configured seed-admin email already belongs to a non-admin account.');
+    if (!existingAdmin) {
+      await User.create({
+        name: seedAdminName,
+        email: seedAdminEmail,
+        password: await bcrypt.hash(seedAdminPassword, 12),
+        role: 'admin'
+      });
+      adminAccountCreated = true;
     }
-  ];
-
-  let customerUser = null;
-  let addedAccounts = 0;
-  for (const acc of demoAccounts) {
-    const existing = await User.findOne({ email: acc.email });
-    if (existing) {
-      if (acc.role === 'user' && existing.role === 'user') customerUser = existing;
-      continue;
-    }
-
-    const hashed = await bcrypt.hash(acc.passwordPlain, 12);
-    const created = await User.create({
-      name: acc.name,
-      email: acc.email,
-      password: hashed,
-      role: acc.role,
-      phone: acc.phone,
-      addresses: acc.addresses || [],
-      wishlist: acc.role === 'user'
-        ? [seededProducts[0]._id, seededProducts[4]._id]
-        : []
-    });
-    addedAccounts += 1;
-    if (acc.role === 'user') customerUser = created;
   }
 
-  const existingOrdersCount = await Order.countDocuments();
-  let addedOrders = 0;
-  if (existingOrdersCount === 0 && customerUser) {
-    const p1 = seededProducts[0];
-    const p2 = seededProducts[2];
-    const p3 = seededProducts[6];
-
-    const now = Date.now();
-    const seededOrders = await Order.insertMany([
-      {
-        user: customerUser._id,
-        items: [
-          { product: p1._id, name: p1.name, image: p1.image, price: p1.price, quantity: 1 },
-          { product: p2._id, name: p2.name, image: p2.image, price: p2.price, quantity: 2 }
-        ],
-        shippingAddress: customerUser.addresses[0],
-        subtotal: p1.price + p2.price * 2,
-        shippingFee: 0,
-        deliveryMethod: 'standard',
-        paymentMethod: 'cod',
-        total: p1.price + p2.price * 2,
-        status: 'Delivered',
-        statusHistory: [
-          { status: 'Placed', note: 'Order confirmed', at: new Date(now - 5 * 86400000) },
-          { status: 'Processing', note: 'Packed at hub', at: new Date(now - 4 * 86400000) },
-          { status: 'Shipped', note: 'Out via ElectroExpress', at: new Date(now - 2 * 86400000) },
-          { status: 'Delivered', note: 'Delivered to customer', at: new Date(now - 1 * 86400000) }
-        ],
-        createdAt: new Date(now - 5 * 86400000)
-      },
-      {
-        user: customerUser._id,
-        items: [
-          { product: p3._id, name: p3.name, image: p3.image, price: p3.price, quantity: 1 }
-        ],
-        shippingAddress: customerUser.addresses[0],
-        subtotal: p3.price,
-        shippingFee: 99,
-        deliveryMethod: 'express',
-        paymentMethod: 'cod',
-        total: p3.price + 99,
-        status: 'Shipped',
-        statusHistory: [
-          { status: 'Placed', note: 'Order confirmed', at: new Date(now - 2 * 86400000) },
-          { status: 'Processing', note: 'Quality checked', at: new Date(now - 1 * 86400000) },
-          { status: 'Shipped', note: 'In transit via Express', at: new Date(now - 12 * 3600000) }
-        ],
-        createdAt: new Date(now - 2 * 86400000)
-      }
-    ]);
-    addedOrders = seededOrders.length;
-  }
-
-  console.log(
-    `Added ${addedProducts} products, ${addedAccounts} demo accounts, and ${addedOrders} sample orders. Existing records were preserved.`
-  );
+  console.log(`Seeded ${addedProducts} products${adminAccountCreated ? ' and created the requested admin account' : ''}. No demo customers or sample orders were created.`);
   process.exit(0);
 } catch (error) {
   console.error(error);

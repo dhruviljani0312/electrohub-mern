@@ -10,6 +10,7 @@ import api, { errorMessage } from '../api';
 import { useStore } from '../context/StoreContext';
 import Breadcrumb from '../components/ui/Breadcrumb';
 import Modal from '../components/ui/Modal';
+import ProductImage from '../components/ProductImage';
 import AnimatedCounter from '../components/ui/AnimatedCounter';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
 
@@ -273,7 +274,7 @@ export default function Admin() {
             onClick={() => setTab(id)}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
               tab === id
-                ? 'bg-brand text-white'
+                ? 'bg-brand text-[var(--brand-on-primary)]'
                 : 'surface-card text-[var(--text-secondary)] hover:text-ink'
             }`}
           >
@@ -397,7 +398,7 @@ export default function Admin() {
                   <tr key={p._id} className="hover:bg-subtle/30">
                     <td className="py-3 pr-4">
                       <div className="flex items-center gap-3">
-                        <img src={p.image} alt={p.name} className="h-11 w-11 rounded-lg bg-subtle object-cover" />
+                        <ProductImage src={p.image} alt={p.name} className="h-11 w-11 rounded-lg bg-subtle object-cover" />
                         <div className="min-w-0">
                           <p className="truncate font-semibold text-ink">{p.name}</p>
                           <p className="text-xs text-[var(--text-muted)]">{p.brand || 'ElectroHub'}</p>
@@ -450,7 +451,7 @@ export default function Admin() {
                 type="button"
                 onClick={() => setOrderFilter(st)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  orderFilter === st ? 'bg-brand text-white' : 'bg-subtle text-[var(--text-secondary)]'
+                  orderFilter === st ? 'bg-brand text-[var(--brand-on-primary)]' : 'bg-subtle text-[var(--text-secondary)]'
                 }`}
               >
                 {st}
@@ -582,9 +583,7 @@ export default function Admin() {
               Badge
               <select value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} className="form-control mt-1">
                 <option value="">None</option>
-                <option value="Bestseller">Bestseller</option>
                 <option value="New">New</option>
-                <option value="Trending">Trending</option>
                 <option value="Sale">Sale</option>
               </select>
             </label>

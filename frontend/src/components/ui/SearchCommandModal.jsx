@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, ArrowRight, X, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../api';
+import api, { errorMessage } from '../../api';
+import ProductImage from '../ProductImage';
 
 const quickCategories = ['Audio', 'Chargers', 'Cables', 'Computer', 'Power', 'Wearables'];
 
@@ -10,6 +11,7 @@ export default function SearchCommandModal({ open, onClose }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,14 +25,28 @@ export default function SearchCommandModal({ open, onClose }) {
 
   useEffect(() => {
     if (!open) return;
+    let active = true;
     const timer = setTimeout(() => {
       setLoading(true);
+      setError('');
       api.get('/products', { params: query.trim() ? { search: query.trim() } : { featured: true } })
-        .then((res) => setResults(res.data.slice(0, 6)))
-        .catch(() => setResults([]))
-        .finally(() => setLoading(false));
+        .then((res) => {
+          if (active) setResults(res.data.slice(0, 6));
+        })
+        .catch((err) => {
+          if (active) {
+            setResults([]);
+            setError(errorMessage(err));
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
     }, 180);
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [query, open]);
 
   const go = (url) => {
@@ -107,7 +123,7 @@ export default function SearchCommandModal({ open, onClose }) {
                     key={cat}
                     type="button"
                     onClick={() => go(`/products?category=${encodeURIComponent(cat)}`)}
-                    className="rounded-lg bg-subtle px-2.5 py-1 text-xs font-semibold text-ink transition hover:bg-brand hover:text-white"
+                    className="rounded-lg bg-subtle px-2.5 py-1 text-xs font-semibold text-ink transition hover:bg-brand hover:text-[var(--brand-on-primary)]"
                   >
                     {cat}
                   </button>
@@ -125,6 +141,10 @@ export default function SearchCommandModal({ open, onClose }) {
                     <div key={i} className="skeleton-shimmer h-14 rounded-xl" />
                   ))}
                 </div>
+              ) : error ? (
+                <p role="alert" className="py-6 text-center text-sm text-red-600">
+                  Search suggestions could not be loaded: {error}
+                </p>
               ) : results.length ? (
                 <div className="space-y-1.5">
                   {results.map((item) => (
@@ -134,7 +154,7 @@ export default function SearchCommandModal({ open, onClose }) {
                       onClick={() => go(`/products/${item._id}`)}
                       className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-subtle"
                     >
-                      <img
+                      <ProductImage
                         src={item.image}
                         alt={item.name}
                         className="h-11 w-11 shrink-0 rounded-lg object-cover"

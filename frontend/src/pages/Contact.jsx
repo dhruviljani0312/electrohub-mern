@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Mail, MapPin, Clock, Send } from 'lucide-react';
+import { Cpu, Package, Send, UserRound, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import Breadcrumb from '../components/ui/Breadcrumb';
 
@@ -11,21 +12,13 @@ export default function Contact() {
     topic: 'Order & Delivery',
     message: ''
   });
-  const [sent, setSent] = useState(false);
-
   const submit = (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.includes('@') || form.message.trim().length < 8) {
-      pushToast({ tone: 'error', title: 'Complete all fields', description: 'Provide a valid email and a brief message.' });
-      return;
-    }
-    setSent(true);
     pushToast({
-      tone: 'success',
-      title: 'Support request recorded',
-      description: 'Our hardware specialists respond within 1 business day.'
+      tone: 'error',
+      title: 'Message not sent',
+      description: 'Contact form delivery is not configured. Your message was not sent or stored.'
     });
-    setForm({ ...form, message: '' });
   };
 
   return (
@@ -38,11 +31,9 @@ export default function Contact() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <form onSubmit={submit} className="surface-card space-y-4 p-6 sm:p-8">
           <h2 className="font-display text-xl font-bold text-ink">Send a message</h2>
-          {sent && (
-            <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">
-              Thanks! Your message has been logged for our support team.
-            </p>
-          )}
+          <p role="status" className="rounded-xl border border-hairline bg-subtle/60 p-3 text-sm text-[var(--text-secondary)]">
+            This form is not connected to a support inbox yet. Your message will remain in this browser and will not be sent.
+          </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="form-label">
               Your name
@@ -58,8 +49,8 @@ export default function Contact() {
             <select value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} className="form-control mt-1.5">
               <option>Order & Delivery</option>
               <option>Device Compatibility</option>
-              <option>2-Year Hardware Warranty</option>
-              <option>Bulk / Business Inquiry</option>
+              <option>Product availability</option>
+              <option>Other question</option>
             </select>
           </label>
           <label className="form-label">
@@ -80,19 +71,20 @@ export default function Contact() {
 
         <aside className="space-y-4">
           {[
-            [Mail, 'Support Desk', 'support@electrohub.dev'],
-            [Clock, 'Response Hours', 'Mon–Sat · 9:00 AM – 7:00 PM IST'],
-            [MapPin, 'Fulfillment Studio', 'SG Highway, Ahmedabad 380054']
-          ].map(([Icon, title, val]) => (
-            <div key={title} className="surface-card flex items-start gap-3.5 p-5">
+            [Package, 'Order status', 'Review recorded updates for orders placed through your account.', '/orders'],
+            [Cpu, 'Product information', 'Check listed specifications and availability in the catalog.', '/products'],
+            [UserRound, 'Account settings', 'Manage your profile and saved delivery addresses.', '/account']
+          ].map(([Icon, title, val, to]) => (
+            <Link key={title} to={to} className="surface-card flex items-start gap-3.5 p-5 transition hover:border-brand">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
                 <Icon size={18} />
               </span>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">{title}</p>
                 <p className="mt-1 text-sm font-semibold text-ink">{val}</p>
               </div>
-            </div>
+              <ArrowRight size={16} className="mt-1 shrink-0 text-[var(--text-muted)]" />
+            </Link>
           ))}
         </aside>
       </div>

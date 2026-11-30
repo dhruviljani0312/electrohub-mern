@@ -8,6 +8,7 @@ import api, { errorMessage } from '../api';
 import { useStore } from '../context/StoreContext';
 import Breadcrumb from '../components/ui/Breadcrumb';
 import ProductCard from '../components/ProductCard';
+import ProductImage from '../components/ProductImage';
 import { ProductDetailSkeleton } from '../components/ui/Skeleton';
 
 export default function ProductDetail() {
@@ -88,7 +89,7 @@ export default function ProductDetail() {
         {/* Gallery */}
         <div className="space-y-3.5">
           <div className="surface-card overflow-hidden p-2">
-            <img
+            <ProductImage
               src={selectedImage || product.image}
               alt={product.name}
               className="aspect-[4/3] w-full rounded-xl bg-subtle object-cover"
@@ -105,7 +106,7 @@ export default function ProductDetail() {
                     selectedImage === imgUrl ? 'border-brand' : 'border-hairline opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img src={imgUrl} alt={`${product.name} view ${idx + 1}`} className="aspect-square w-full object-cover" />
+                  <ProductImage src={imgUrl} alt={`${product.name} view ${idx + 1}`} className="aspect-square w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -116,7 +117,7 @@ export default function ProductDetail() {
         <div className="self-start">
           <div className="flex flex-wrap items-center gap-2">
             <span className="eyebrow">{product.brand || 'ElectroHub'} · {product.category}</span>
-            {product.badge && (
+            {product.badge && !['Bestseller', 'Trending'].includes(product.badge) && (
               <span className="rounded-md bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
                 {product.badge}
               </span>
@@ -127,15 +128,19 @@ export default function ProductDetail() {
             {product.name}
           </h1>
 
-          <div className="mt-3 flex items-center gap-3 text-sm">
-            <span className="inline-flex items-center gap-1 font-semibold text-ink">
-              <Star size={15} className="fill-amber-400 text-amber-400" />
-              <span className="tabular-nums">{(product.rating || 4.7).toFixed(1)}</span>
-            </span>
-            <span className="text-[var(--text-muted)]">
-              {product.reviewCount || 0} verified ratings
-            </span>
-          </div>
+          {product.reviewCount > 0 ? (
+            <div className="mt-3 flex items-center gap-3 text-sm">
+              <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                <Star size={15} className="fill-amber-400 text-amber-400" />
+                <span className="tabular-nums">{product.rating.toFixed(1)}</span>
+              </span>
+              <span className="text-[var(--text-muted)]">
+                {product.reviewCount} {product.reviewCount === 1 ? 'review' : 'reviews'}
+              </span>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-[var(--text-muted)]">No ratings yet</p>
+          )}
 
           <div className="mt-6 flex flex-wrap items-baseline gap-3">
             <span className="tabular-nums font-display text-3xl font-bold text-ink">
@@ -161,7 +166,7 @@ export default function ProductDetail() {
             product.stock > 0 ? 'text-emerald-600' : 'text-red-500'
           }`}>
             <CheckCircle2 size={17} />
-            {product.stock > 0 ? `${product.stock} units in stock — ships within 24 hours` : 'Currently out of stock'}
+            {product.stock > 0 ? `${product.stock} units in stock` : 'Currently out of stock'}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -217,8 +222,8 @@ export default function ProductDetail() {
             <div className="flex items-start gap-3">
               <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-500" />
               <div>
-                <p className="text-xs font-bold text-ink">2-Year Hardware Care</p>
-                <p className="mt-0.5 text-xs text-[var(--text-muted)]">Manufacturer-backed replacement coverage</p>
+                <p className="text-xs font-bold text-ink">Cash on Delivery</p>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">Available payment method at checkout</p>
               </div>
             </div>
           </div>
@@ -266,7 +271,7 @@ export default function ProductDetail() {
               </div>
             ) : (
               <p className="mt-4 text-sm text-[var(--text-muted)]">
-                No written reviews yet. Be the first buyer to leave feedback on this product.
+                No written reviews yet. Sign in to share your feedback on this product.
               </p>
             )}
           </div>
@@ -305,7 +310,7 @@ export default function ProductDetail() {
             ) : (
               <div className="mt-3">
                 <p className="text-sm text-[var(--text-secondary)]">
-                  Sign in to post a verified rating and review.
+                  Sign in to write a rating and review.
                 </p>
                 <Link to={`/login?next=/products/${product._id}`} className="btn-secondary mt-4 w-full">
                   Sign in to review

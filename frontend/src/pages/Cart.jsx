@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ArrowRight, ShoppingBag, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import ProductImage from '../components/ProductImage';
 import Breadcrumb from '../components/ui/Breadcrumb';
 
 export default function Cart() {
@@ -37,7 +38,7 @@ export default function Cart() {
             {cart.map((item) => (
               <article key={item._id} className="surface-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                 <Link to={`/products/${item._id}`} className="shrink-0">
-                  <img
+                  <ProductImage
                     src={item.image}
                     alt={item.name}
                     className="h-24 w-24 rounded-xl bg-subtle object-cover"
