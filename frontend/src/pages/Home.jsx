@@ -2,9 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, ArrowUpRight, ShieldCheck, Truck, Headphones,
-  Sparkles, Cpu, Cable, BatteryCharging, Watch, Monitor, Volume2, Star
+  Sparkles, Cpu, Cable, BatteryCharging, Watch, Monitor, Volume2, Star, RefreshCw
 } from 'lucide-react';
-import api from '../api';
+import api, { errorMessage } from '../api';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 import { ProductCardSkeleton } from '../components/ui/Skeleton';
@@ -44,15 +44,28 @@ const testimonials = [
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [activeTab, setActiveTab] = useState('featured');
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError('');
     api.get('/products')
-      .then((r) => setProducts(r.data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+      .then((r) => {
+        if (active) setProducts(r.data);
+      })
+      .catch((err) => {
+        if (active) setLoadError(errorMessage(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   const showcased = useMemo(() => {
     if (activeTab === 'trending') {
@@ -74,7 +87,7 @@ export default function Home() {
         <div className="container-shell grid items-center gap-10 py-14 lg:min-h-[600px] lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div className="relative z-10">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-mint-bright">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-mint-bright">
                 <Sparkles size={13} /> Precision Hardware Storefront
               </span>
             </Reveal>
@@ -84,13 +97,13 @@ export default function Home() {
                 className="mt-6 font-display font-bold tracking-tight text-white"
                 style={{ fontSize: 'clamp(2.3rem, 4.6vw, 4.25rem)', lineHeight: 1.04 }}
               >
-                Engineered gear for <span className="text-mint-bright">everyday setups.</span>
+                The right gear for <span className="text-mint-bright">better setups.</span>
               </h1>
             </Reveal>
 
             <Reveal delay={0.12}>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                Curated GaN chargers, studio audio, mechanical peripherals, and high-speed connectivity built to outlast daily travel and desk workflows.
+                Thoughtful tech essentials for the commute, the desk, and everywhere in between. Find your next everyday favorite.
               </p>
             </Reveal>
 
@@ -100,13 +113,13 @@ export default function Home() {
                   to="/products"
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-mint-bright px-6 py-3 text-sm font-bold text-slate-950 transition hover:-translate-y-0.5 hover:bg-white"
                 >
-                  Explore catalog <ArrowUpRight size={17} />
+                  Shop all gear <ArrowUpRight size={17} />
                 </Link>
                 <a
                   href="#showcase"
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
-                  Browse highlights
+                  Meet the lineup
                 </a>
               </div>
             </Reveal>
@@ -146,36 +159,32 @@ export default function Home() {
         <Reveal>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Hardware Categories</p>
-              <h2 className="section-title">Shop by system layer</h2>
+              <h2 className="section-title">Find your next essential</h2>
             </div>
             <Link to="/products" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
-              View all categories <ArrowRight size={15} />
+              Shop everything <ArrowRight size={15} />
             </Link>
           </div>
         </Reveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((cat, idx) => {
+        <div className="grid gap-x-10 sm:grid-cols-2">
+          {categories.map((cat) => {
             const Icon = cat.icon;
             return (
-              <Reveal key={cat.name} delay={idx * 0.04}>
-                <Link
+              <Link
+                  key={cat.name}
                   to={`/products?category=${encodeURIComponent(cat.name)}`}
-                  className="surface-card group flex items-center justify-between gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand hover:shadow-soft"
+                  className="group flex min-h-[92px] items-center justify-between gap-4 border-b border-hairline py-5 transition-colors hover:border-brand"
                 >
-                  <div className="flex items-center gap-4">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
-                      <Icon size={22} />
-                    </span>
+                  <div className="flex items-center gap-3.5">
+                    <Icon size={19} strokeWidth={1.7} className="shrink-0 text-brand" aria-hidden="true" />
                     <div>
-                      <h3 className="font-display text-base font-bold text-ink">{cat.name}</h3>
-                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{cat.desc}</p>
+                      <h3 className="font-display text-base font-semibold text-ink">{cat.name}</h3>
+                      <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{cat.desc}</p>
                     </div>
                   </div>
-                  <ArrowUpRight size={17} className="shrink-0 text-[var(--text-muted)] transition group-hover:text-brand" />
+                  <ArrowUpRight size={17} className="shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
                 </Link>
-              </Reveal>
             );
           })}
         </div>
@@ -186,11 +195,10 @@ export default function Home() {
         <div className="container-shell">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="eyebrow">Curated Lineup</p>
-              <h2 className="section-title">Hardware built for daily velocity</h2>
+              <h2 className="section-title">Good gear, ready for every day</h2>
             </div>
 
-            <div role="tablist" aria-label="Product showcase collections" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Filter product collection" className="flex flex-wrap gap-2">
               {[
                 ['featured', 'Featured'],
                 ['trending', 'Best Sellers'],
@@ -199,11 +207,10 @@ export default function Home() {
               ].map(([id, label]) => (
                 <button
                   key={id}
-                  role="tab"
-                  aria-selected={activeTab === id}
+                  aria-pressed={activeTab === id}
                   type="button"
                   onClick={() => setActiveTab(id)}
-                  className={`min-h-[40px] rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  className={`min-h-[44px] rounded-lg px-4 py-2 text-xs font-semibold transition ${
                     activeTab === id
                       ? 'bg-brand text-white shadow-xs'
                       : 'border border-hairline bg-surface text-[var(--text-secondary)] hover:text-ink'
@@ -219,17 +226,34 @@ export default function Home() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)}
             </div>
-          ) : (
+          ) : loadError ? (
+            <div role="alert" className="surface-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-ink">We couldn’t load the lineup</h3>
+                <p className="mt-1 max-w-xl text-sm text-[var(--text-secondary)]">{loadError}</p>
+              </div>
+              <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="btn-secondary shrink-0">
+                <RefreshCw size={15} /> Try again
+              </button>
+            </div>
+          ) : showcased.length ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {showcased.map((p, i) => (
                 <ProductCard key={p._id} product={p} index={i} />
               ))}
             </div>
+          ) : (
+            <div className="border-y border-hairline py-12">
+              <h3 className="font-display text-xl font-semibold text-ink">A fresh shelf is on its way</h3>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                {products.length ? 'There are no items in this collection just yet. Browse the full catalog to see what’s available.' : 'The catalog is empty right now. Please check back soon.'}
+              </p>
+            </div>
           )}
 
           <div className="mt-10 text-center">
             <Link to="/products" className="btn-secondary">
-              Browse full catalog ({products.length}) <ArrowRight size={16} />
+              Browse all gear ({products.length}) <ArrowRight size={16} />
             </Link>
           </div>
         </div>
@@ -237,8 +261,8 @@ export default function Home() {
 
       {/* Promo & Value Props */}
       <section className="container-shell py-16 lg:py-20">
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          <Reveal className="hero-bg flex flex-col justify-between rounded-3xl p-8 text-white sm:p-10">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+        <Reveal className="hero-bg flex min-h-[300px] flex-col justify-between rounded-2xl p-8 text-white sm:p-10">
             <div>
               <span className="inline-block rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-mint-bright">
                 Workstation Upgrade Offer
@@ -260,20 +284,18 @@ export default function Home() {
             </div>
           </Reveal>
 
-          <div className="grid gap-4">
+          <div className="divide-y divide-hairline border-y border-hairline">
             {[
               [Truck, 'Express & Free Standard Delivery', 'Free standard shipping on every order, or upgrade to Express Priority at checkout.'],
               [ShieldCheck, 'Protected Account & Stock', 'Atomic inventory checks prevent overselling and keep order records accurate.'],
               [Headphones, 'Dedicated Support Team', 'Need compatibility help? Reach our hardware specialists via the Support hub.']
             ].map(([Icon, title, desc], i) => (
               <Reveal key={title} delay={i * 0.05}>
-                <div className="surface-card flex items-start gap-4 p-5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-                    <Icon size={20} />
-                  </span>
-                  <div>
+                <div className="flex items-start gap-4 py-5">
+                  <Icon size={19} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                  <div className="max-w-sm">
                     <h3 className="font-display text-sm font-bold text-ink">{title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{desc}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{desc}</p>
                   </div>
                 </div>
               </Reveal>
@@ -285,30 +307,38 @@ export default function Home() {
       {/* Customer Reviews */}
       <section className="container-shell pb-8">
         <Reveal>
-          <p className="eyebrow">Verified Buyer Feedback</p>
-          <h2 className="section-title">Trusted by builders & daily commuters</h2>
+          <h2 className="section-title">A little more joy in the everyday</h2>
         </Reveal>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <Reveal key={t.name} delay={i * 0.06}>
-              <article className="surface-card flex h-full flex-col justify-between p-6">
-                <div>
-                  <div className="flex gap-1 text-amber-400" aria-label="5 out of 5 stars">
-                    {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={14} className="fill-current" />)}
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <Reveal className="flex flex-col justify-between">
+            <div>
+              <div className="flex gap-1 text-amber-500" aria-label="5 out of 5 stars">
+                {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={15} className="fill-current" />)}
+              </div>
+              <blockquote className="mt-5 font-display text-xl font-medium leading-relaxed text-ink sm:text-2xl">
+                “{testimonials[0].quote}”
+              </blockquote>
+            </div>
+            <p className="mt-6 text-sm font-semibold text-ink">
+              {testimonials[0].name}
+              <span className="ml-2 font-normal text-[var(--text-muted)]">{testimonials[0].role} · {testimonials[0].product}</span>
+            </p>
+          </Reveal>
+          <div className="divide-y divide-hairline border-y border-hairline">
+            {testimonials.slice(1).map((t, i) => (
+              <Reveal key={t.name} delay={i * 0.06}>
+                <blockquote className="py-5">
+                  <div className="flex gap-1 text-amber-500" aria-label="5 out of 5 stars">
+                    {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={12} className="fill-current" />)}
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    “{t.quote}”
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">“{t.quote}”</p>
+                  <p className="mt-3 text-xs font-semibold text-ink">
+                    {t.name}<span className="ml-2 font-normal text-[var(--text-muted)]">{t.role}</span>
                   </p>
-                </div>
-                <div className="mt-5 border-t border-hairline pt-4">
-                  <p className="text-sm font-bold text-ink">{t.name}</p>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {t.role} · {t.product}
-                  </p>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+                </blockquote>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
     </main>

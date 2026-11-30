@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, Search, X, RotateCcw } from 'lucide-react';
-import api from '../api';
+import { SlidersHorizontal, Search, X, RotateCcw, RefreshCw } from 'lucide-react';
+import api, { errorMessage } from '../api';
 import ProductCard from '../components/ProductCard';
 import Breadcrumb from '../components/ui/Breadcrumb';
 import { ProductCardSkeleton } from '../components/ui/Skeleton';
@@ -14,6 +14,8 @@ export default function Products() {
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [search, setSearch] = useState(params.get('search') || '');
@@ -34,7 +36,9 @@ export default function Products() {
   }, [params]);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError('');
     const query = {};
     if (search.trim()) query.search = search.trim();
     if (category && category !== 'All') query.category = category;
@@ -47,15 +51,24 @@ export default function Products() {
     const timer = setTimeout(() => {
       api.get('/products', { params: query })
         .then((r) => {
-          setProducts(r.data);
-          setVisibleCount(PAGE_SIZE);
+          if (active) {
+            setProducts(r.data);
+            setVisibleCount(PAGE_SIZE);
+          }
         })
-        .catch(console.error)
-        .finally(() => setLoading(false));
+        .catch((err) => {
+          if (active) setLoadError(errorMessage(err));
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
     }, 150);
 
-    return () => clearTimeout(timer);
-  }, [search, category, brand, sort, maxPrice, minRating, inStockOnly]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [search, category, brand, sort, maxPrice, minRating, inStockOnly, reloadKey]);
 
   const updateCategory = (nextCat) => {
     setCategory(nextCat);
@@ -89,7 +102,7 @@ export default function Products() {
               key={c}
               type="button"
               onClick={() => updateCategory(c)}
-              className={`rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+              className={`min-h-[40px] rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
                 category === c
                   ? 'bg-brand text-white'
                   : 'bg-subtle/70 text-[var(--text-secondary)] hover:bg-subtle hover:text-ink'
@@ -181,8 +194,7 @@ export default function Products() {
 
       <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-6 md:flex-row md:items-end">
         <div>
-          <p className="eyebrow">Hardware Catalog</p>
-          <h1 className="section-title">Precision accessories, sorted.</h1>
+          <h1 className="section-title">Find your everyday favorite.</h1>
           <p className="mt-2 max-w-xl text-sm text-[var(--text-secondary)]">
             Filter by category, brand, price ceiling, and customer rating across our verified stock.
           </p>
@@ -250,6 +262,8 @@ export default function Products() {
             <span>
               {loading
                 ? 'Loading catalog…'
+                : loadError
+                  ? 'Catalog unavailable'
                 : `Showing ${visibleProducts.length} of ${products.length} product${products.length === 1 ? '' : 's'}`}
             </span>
           </div>
@@ -257,6 +271,16 @@ export default function Products() {
           {loading ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2, 3, 4, 5].map((i) => <ProductCardSkeleton key={i} />)}
+            </div>
+          ) : loadError ? (
+            <div role="alert" className="surface-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-ink">We couldn’t load the catalog</h2>
+                <p className="mt-1 max-w-xl text-sm text-[var(--text-secondary)]">{loadError}</p>
+              </div>
+              <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="btn-secondary shrink-0">
+                <RefreshCw size={15} /> Try again
+              </button>
             </div>
           ) : products.length ? (
             <>

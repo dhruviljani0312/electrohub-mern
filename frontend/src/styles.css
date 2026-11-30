@@ -10,6 +10,8 @@
   background-color: var(--bg-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
@@ -22,12 +24,14 @@ body {
   min-width: 320px;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  overflow-x: hidden;
-  transition: background-color 180ms ease, color 180ms ease;
+  overflow-x: clip;
+  line-height: 1.55;
+  transition: background-color var(--duration-ui) var(--ease-ui), color var(--duration-ui) var(--ease-ui);
 }
 
 .font-display {
   font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 
 .tabular-nums {
@@ -35,43 +39,47 @@ body {
 }
 
 .container-shell {
-  width: min(1260px, calc(100% - 32px));
+  width: min(1280px, calc(100% - 40px));
   margin-inline: auto;
 }
 
 @media (min-width: 640px) {
   .container-shell {
-    width: min(1260px, calc(100% - 48px));
+    width: min(1280px, calc(100% - 64px));
   }
 }
 
 .hero-bg {
-  background:
-    radial-gradient(circle at 78% 22%, rgba(91, 75, 255, 0.24), transparent 36%),
-    radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.12), transparent 38%),
-    linear-gradient(135deg, #090e1a 0%, #121c33 100%);
+  background-color: var(--bg-hero);
+  background-image: radial-gradient(ellipse at 82% 45%, rgba(183, 247, 223, 0.075), transparent 42%);
 }
 
 .eyebrow {
-  @apply text-[11px] font-bold uppercase tracking-[0.18em] text-brand;
+  @apply text-xs font-bold uppercase tracking-[0.12em] text-brand;
 }
 
 .section-title {
   @apply mt-2 font-display font-bold tracking-tight text-ink;
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
-  line-height: 1.16;
+  font-size: clamp(1.65rem, 2.4vw, 2.25rem);
+  line-height: 1.12;
+}
+
+h1.section-title {
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  line-height: 1.08;
 }
 
 .surface-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
 }
 
 .navlink {
   color: var(--text-secondary);
-  @apply relative text-sm font-semibold transition-colors duration-150 hover:text-brand;
+  @apply relative text-sm font-semibold transition-colors hover:text-brand;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
 }
 
 .navlink-active {
@@ -81,7 +89,8 @@ body {
 .btn-primary {
   background-color: var(--brand-primary);
   color: #ffffff;
-  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  transition: background-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
 }
 .btn-primary:hover:not(:disabled) {
   background-color: var(--brand-hover);
@@ -91,14 +100,17 @@ body {
   background-color: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 hover:border-brand hover:text-brand active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), color var(--duration-fast) var(--ease-ui), transform 110ms ease-out;
 }
 
 .form-control {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  @apply w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand;
+  caret-color: var(--brand-primary);
+  @apply w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-brand;
+  transition: background-color var(--duration-fast) var(--ease-ui), border-color var(--duration-fast) var(--ease-ui), box-shadow var(--duration-fast) var(--ease-ui);
 }
 .form-control:focus {
   box-shadow: var(--shadow-focus);
@@ -111,6 +123,37 @@ body {
 
 .product-card {
   min-width: 0;
+  transition: border-color var(--duration-ui) var(--ease-ui), box-shadow var(--duration-ui) var(--ease-ui), transform var(--duration-ui) var(--ease-ui);
+}
+
+.product-card-image {
+  background: linear-gradient(145deg, var(--bg-subtle), var(--bg-surface));
+}
+
+.product-card-image img {
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .product-card-image img {
+  mix-blend-mode: normal;
+}
+
+.interactive-link {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 639px) {
+  .container-shell {
+    width: min(100% - 32px, 1280px);
+  }
 }
 
 *:focus-visible {
@@ -119,6 +162,24 @@ body {
 }
 
 ::selection {
-  background: #b7f7df;
-  color: #0f172a;
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 3px solid var(--bg-canvas);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
