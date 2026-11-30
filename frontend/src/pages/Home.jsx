@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, ArrowUpRight, ShieldCheck, Truck, Headphones,
@@ -6,10 +6,9 @@ import {
 } from 'lucide-react';
 import api, { errorMessage } from '../api';
 import ProductCard from '../components/ProductCard';
+import HeroProductImage from '../components/HeroProductImage';
 import Reveal from '../components/Reveal';
 import { ProductCardSkeleton } from '../components/ui/Skeleton';
-
-const HeroHardware3D = lazy(() => import('../components/HeroHardware3D'));
 
 const categories = [
   { name: 'Audio', desc: 'ANC headphones & acoustic speakers', icon: Volume2 },
@@ -145,13 +144,7 @@ export default function Home() {
           </div>
 
           <Reveal delay={0.14} className="relative">
-            <Suspense
-              fallback={
-                <div className="skeleton-shimmer h-[340px] w-full rounded-3xl border border-white/10 sm:h-[420px]" />
-              }
-            >
-              <HeroHardware3D />
-            </Suspense>
+            <HeroProductImage />
           </Reveal>
         </div>
       </section>
