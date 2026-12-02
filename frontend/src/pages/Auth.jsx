@@ -132,6 +132,14 @@ export default function Auth({ mode = 'login' }) {
             </div>
           </div>
 
+          {!isRegister && (
+            <div className="text-right">
+              <Link to="/forgot-password" className="text-sm font-semibold text-brand hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+          )}
+
           <button type="submit" disabled={busy} className="btn-primary w-full py-3">
             {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
           </button>

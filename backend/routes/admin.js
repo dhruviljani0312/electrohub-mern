@@ -4,6 +4,7 @@ import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
 import { protect, adminOnly } from '../middleware/auth.js';
+import { sendOrderNotifications } from '../services/notificationService.js';
 
 const router = express.Router();
 router.use(protect, adminOnly);
@@ -100,11 +101,35 @@ router.delete('/products/:id', asyncHandler(async (req, res) => {
 router.patch('/orders/:id', asyncHandler(async (req, res) => {
   const allowed = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status.' });
-  const order = await Order.findById(req.params.id);
+  const order = await Order.findById(req.params.id).populate('user');
   if (!order) return res.status(404).json({ message: 'Order not found.' });
+  if (order.status === req.body.status)
+    return res.json(order);
+  const previousStatus = order.status;
   order.status = req.body.status;
   order.statusHistory.push({ status: req.body.status, note: `Updated by admin to ${req.body.status}.` });
+
+  if (req.body.status === 'Cancelled' && previousStatus !== 'Cancelled') {
+    for (const item of order.items) {
+      await Product.updateOne(
+        { _id: item.product },
+        { $inc: { stock: item.quantity, salesCount: -item.quantity } }
+      );
+    }
+  }
   await order.save();
+  const notificationEvent = req.body.status === 'Processing'
+    ? 'confirmed'
+    : req.body.status === 'Delivered'
+      ? 'delivered'
+      : req.body.status === 'Cancelled'
+        ? 'cancelled'
+        : null;
+  if (notificationEvent) {
+    void sendOrderNotifications(order.user, order, notificationEvent).catch((error) =>
+      console.error(`${notificationEvent} order notification failed:`, error.message)
+    );
+  }
   res.json(order);
 }));
 

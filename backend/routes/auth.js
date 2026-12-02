@@ -1,10 +1,13 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import asyncHandler from 'express-async-handler';
 import User from '../models/User.js';
 import Product from '../models/Product.js';
+import Notification from '../models/Notification.js';
 import { protect } from '../middleware/auth.js';
+import { sendWelcomeEmail, sendPasswordResetEmail } from '../services/emailService.js';
 
 const router = express.Router();
 const tokenFor = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -14,6 +17,11 @@ const safeUser = (user) => ({
   email: user.email,
   role: user.role,
   phone: user.phone || '',
+  phoneVerified: Boolean(user.phoneVerified),
+  notificationPreferences: {
+    email: user.notificationPreferences?.email !== false,
+    sms: user.notificationPreferences?.sms === true
+  },
   addresses: user.addresses || [],
   wishlist: (user.wishlist || []).map((id) => String(id))
 });
@@ -25,7 +33,54 @@ router.post('/register', asyncHandler(async (req, res) => {
   if (await User.findOne({ email: email.toLowerCase() }))
     return res.status(409).json({ message: 'An account with this email already exists.' });
   const user = await User.create({ name, email, password: await bcrypt.hash(password, 12) });
+  void sendWelcomeEmail(user).catch((error) => console.error('Welcome email failed:', error.message));
   res.status(201).json({ token: tokenFor(user._id), user: safeUser(user) });
+}));
+
+const resetAttempts = new Map();
+router.post('/forgot-password', asyncHandler(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const genericMessage = 'If an account exists for that email, password reset instructions have been sent.';
+  if (!email) return res.status(400).json({ message: 'Please enter your email address.' });
+
+  const now = Date.now();
+  let attempt = resetAttempts.get(email) || { count: 0, resetAt: now + 15 * 60 * 1000 };
+  if (now > attempt.resetAt) {
+    attempt = { count: 0, resetAt: now + 15 * 60 * 1000 };
+  }
+  attempt.count += 1;
+  resetAttempts.set(email, attempt);
+  if (attempt.count > 5) return res.status(429).json({ message: 'Too many reset requests. Please try again later.' });
+
+  const user = await User.findOne({ email });
+  if (user) {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    user.passwordResetTokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    user.passwordResetExpires = new Date(Date.now() + Number(process.env.PASSWORD_RESET_TOKEN_EXPIRY_MINUTES || 20) * 60 * 1000);
+    await user.save();
+    const baseUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+    void sendPasswordResetEmail(user, `${baseUrl}/reset-password/${rawToken}`).catch((error) =>
+      console.error('Password reset email failed:', error.message)
+    );
+  }
+  res.json({ message: genericMessage });
+}));
+
+router.post('/reset-password', asyncHandler(async (req, res) => {
+  const { token, password } = req.body;
+  if (!token || typeof password !== 'string' || password.length < 6)
+    return res.status(400).json({ message: 'Provide a valid reset token and a password of at least 6 characters.' });
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const user = await User.findOne({
+    passwordResetTokenHash: tokenHash,
+    passwordResetExpires: { $gt: new Date() }
+  }).select('+passwordResetTokenHash +passwordResetExpires');
+  if (!user) return res.status(400).json({ message: 'This password reset link is invalid or has expired.' });
+  user.password = await bcrypt.hash(password, 12);
+  user.passwordResetTokenHash = null;
+  user.passwordResetExpires = null;
+  await user.save();
+  res.json({ message: 'Password reset successfully. You can now sign in.' });
 }));
 
 router.post('/login', asyncHandler(async (req, res) => {
@@ -41,12 +96,49 @@ router.get('/me', protect, (req, res) => res.json({ user: safeUser(req.user) }))
 router.patch('/profile', protect, asyncHandler(async (req, res) => {
   const { name, phone } = req.body;
   if (!name?.trim()) return res.status(400).json({ message: 'Name is required.' });
+  const normalizedPhone = String(phone || '').trim();
+  const phoneChanged = normalizedPhone !== (req.user.phone || '');
   const user = await User.findByIdAndUpdate(
     req.user._id,
-    { name: name.trim(), phone: String(phone || '').trim() },
+    { name: name.trim(), phone: normalizedPhone, phoneVerified: phoneChanged ? false : req.user.phoneVerified },
     { new: true }
   ).select('-password');
   res.json({ user: safeUser(user) });
+}));
+
+router.get('/notification-preferences', protect, (req, res) => {
+  res.json({
+    phone: req.user.phone || '',
+    phoneVerified: Boolean(req.user.phoneVerified),
+    preferences: {
+      email: req.user.notificationPreferences?.email !== false,
+      sms: req.user.notificationPreferences?.sms === true
+    }
+  });
+});
+
+router.put('/notification-preferences', protect, asyncHandler(async (req, res) => {
+  const email = typeof req.body.email === 'boolean' ? req.body.email : req.user.notificationPreferences?.email !== false;
+  const sms = typeof req.body.sms === 'boolean' ? req.body.sms : req.user.notificationPreferences?.sms === true;
+  const phone = String(req.body.phone || req.user.phone || '').trim();
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      phone,
+      notificationPreferences: { email, sms },
+      phoneVerified: phone === (req.user.phone || '') ? Boolean(req.user.phoneVerified) : false
+    },
+    { new: true }
+  );
+  res.json({
+    phone: user.phone || '',
+    phoneVerified: Boolean(user.phoneVerified),
+    preferences: safeUser(user).notificationPreferences
+  });
+}));
+
+router.get('/notifications', protect, asyncHandler(async (req, res) => {
+  res.json(await Notification.find({ user: req.user._id }).populate('order', 'status total').sort({ createdAt: -1 }).limit(100));
 }));
 
 router.patch('/password', protect, asyncHandler(async (req, res) => {

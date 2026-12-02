@@ -70,3 +70,13 @@ The contact form is not connected to a support inbox yet and does not send or st
 4. Publish directory: `dist`
 5. Set environment variable `VITE_API_URL=https://<your-service>.onrender.com/api`.
 6. Deploy (SPA redirects are pre-configured in `frontend/netlify.toml`).
+
+## 5. Email, Password Reset, and SMS Notifications
+
+Copy `backend/.env.example` to `backend/.env` and configure the notification variables.
+
+- For Gmail SMTP, enable 2-Step Verification and create a Google App Password. Do not use the normal Gmail account password.
+- `FRONTEND_URL` is used to generate password-reset links.
+- Set `EMAIL_NOTIFICATIONS_ENABLED=false` to disable email delivery; order processing will continue normally.
+- Set `SMS_NOTIFICATIONS_ENABLED=true` to enable Twilio SMS delivery and configure `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, and `SMS_FROM_NUMBER`.
+- SMS is delivered only to a saved phone number explicitly marked verified in the account record. Provider and network failures are recorded as notification history and never reverse an order.

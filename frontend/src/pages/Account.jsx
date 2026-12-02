@@ -18,6 +18,12 @@ export default function Account() {
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '' });
   const [savingPassword, setSavingPassword] = useState(false);
 
+  const [notificationPrefs, setNotificationPrefs] = useState({ email: true, sms: false });
+  const [notificationPhone, setNotificationPhone] = useState(user?.phone || '');
+  const [phoneVerified, setPhoneVerified] = useState(Boolean(user?.phoneVerified));
+  const [notificationHistory, setNotificationHistory] = useState([]);
+  const [savingNotifications, setSavingNotifications] = useState(false);
+
   const [addrForm, setAddrForm] = useState({
     label: 'Home',
     fullName: user?.name || '',
@@ -32,6 +38,16 @@ export default function Account() {
   useEffect(() => {
     api.get('/orders/mine')
       .then((res) => setOrders(res.data))
+      .catch(() => {});
+    api.get('/auth/notification-preferences')
+      .then((res) => {
+        setNotificationPrefs(res.data.preferences);
+        setNotificationPhone(res.data.phone || '');
+        setPhoneVerified(Boolean(res.data.phoneVerified));
+      })
+      .catch(() => {});
+    api.get('/auth/notifications')
+      .then((res) => setNotificationHistory(res.data))
       .catch(() => {});
   }, []);
 
@@ -85,6 +101,26 @@ export default function Account() {
       pushToast({ title: 'Address removed' });
     } catch (err) {
       pushToast({ tone: 'error', title: 'Could not remove address', description: errorMessage(err) });
+    }
+  };
+
+  const saveNotifications = async (event) => {
+    event.preventDefault();
+    setSavingNotifications(true);
+    try {
+      const { data } = await api.put('/auth/notification-preferences', {
+        ...notificationPrefs,
+        phone: notificationPhone
+      });
+      setNotificationPhone(data.phone || '');
+      setPhoneVerified(Boolean(data.phoneVerified));
+      setNotificationPrefs(data.preferences);
+      updateUser({ ...user, phone: data.phone, phoneVerified: Boolean(data.phoneVerified), notificationPreferences: data.preferences });
+      pushToast({ tone: 'success', title: 'Notification preferences saved' });
+    } catch (err) {
+      pushToast({ tone: 'error', title: 'Could not save preferences', description: errorMessage(err) });
+    } finally {
+      setSavingNotifications(false);
     }
   };
 
@@ -254,30 +290,63 @@ export default function Account() {
           )}
 
           {tab === 'notifications' && (
-            <div>
-              <h2 className="font-display text-xl font-bold text-ink">Account & order notifications</h2>
-              <div className="mt-4 space-y-3">
-                {orders.length ? (
-                  orders.slice(0, 5).map((o) => (
-                    <div key={o._id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline p-4">
+            <div className="space-y-8">
+              <form onSubmit={saveNotifications} className="max-w-lg space-y-4">
+                <h2 className="font-display text-xl font-bold text-ink">Notification preferences</h2>
+                <label className="form-label">
+                  SMS phone number
+                  <input
+                    value={notificationPhone}
+                    onChange={(event) => setNotificationPhone(event.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="form-control mt-1.5"
+                  />
+                </label>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {phoneVerified ? 'Phone number marked verified.' : 'Phone verification is required before SMS delivery.'}
+                </p>
+                <label className="flex items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={notificationPrefs.email}
+                    onChange={(event) => setNotificationPrefs({ ...notificationPrefs, email: event.target.checked })}
+                    className="h-4 w-4 accent-[var(--brand-primary)]"
+                  />
+                  Email order notifications
+                </label>
+                <label className="flex items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={notificationPrefs.sms}
+                    onChange={(event) => setNotificationPrefs({ ...notificationPrefs, sms: event.target.checked })}
+                    className="h-4 w-4 accent-[var(--brand-primary)]"
+                  />
+                  SMS order notifications
+                </label>
+                <button type="submit" disabled={savingNotifications} className="btn-primary">
+                  {savingNotifications ? 'Saving…' : 'Save preferences'}
+                </button>
+              </form>
+
+              <div className="border-t border-hairline pt-6">
+                <h3 className="font-display text-lg font-bold text-ink">Notification history</h3>
+                <div className="mt-3 space-y-3">
+                  {notificationHistory.length ? notificationHistory.map((item) => (
+                    <div key={item._id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline p-4">
                       <div>
-                        <p className="text-sm font-semibold text-ink">
-                          Order #{o._id.slice(-7).toUpperCase()} is currently <span className="text-brand">{o.status}</span>
+                        <p className="text-sm font-semibold capitalize text-ink">
+                          {item.event} · {item.channel}
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                          Updated {new Date(o.updatedAt || o.createdAt).toLocaleString()}
+                          {item.status}{item.error ? ` · ${item.error}` : ''} · {new Date(item.createdAt).toLocaleString()}
                         </p>
                       </div>
-                      <Link to="/orders" className="text-xs font-semibold text-brand hover:underline">
-                        View →
-                      </Link>
+                      {item.order && <Link to="/orders" className="text-xs font-semibold text-brand hover:underline">View order →</Link>}
                     </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-[var(--text-muted)]">
-                    No order alerts yet. Order confirmations and shipment milestones appear here.
-                  </p>
-                )}
+                  )) : (
+                    <p className="text-sm text-[var(--text-muted)]">No notification attempts recorded yet.</p>
+                  )}
+                </div>
               </div>
             </div>
           )}

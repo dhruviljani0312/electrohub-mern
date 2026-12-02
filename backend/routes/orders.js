@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { protect } from '../middleware/auth.js';
+import { sendOrderNotifications } from '../services/notificationService.js';
 
 const router = express.Router();
 router.use(protect);
@@ -102,6 +103,9 @@ router.post('/', asyncHandler(async (req, res) => {
     }
     throw error;
   }
+  void sendOrderNotifications(req.user, order, 'placed').catch((error) =>
+    console.error('Placed order notification failed:', error.message)
+  );
   res.status(201).json(order);
 }));
 

@@ -19,6 +19,7 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const Orders = lazy(() => import('./pages/Orders'));
 const Account = lazy(() => import('./pages/Account'));
 const Admin = lazy(() => import('./pages/Admin'));
+const PasswordRecovery = lazy(() => import('./pages/PasswordRecovery'));
 
 function Protected({ admin = false }) {
   const { user } = useStore();
@@ -45,6 +46,14 @@ function Layout() {
           />
           <Route path="/login" element={<Auth />} />
           <Route path="/register" element={<Auth mode="register" />} />
+          <Route
+            path="/forgot-password"
+            element={<Suspense fallback={<DashboardSkeleton />}><PasswordRecovery /></Suspense>}
+          />
+          <Route
+            path="/reset-password/:token"
+            element={<Suspense fallback={<DashboardSkeleton />}><PasswordRecovery mode="reset" /></Suspense>}
+          />
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/about" element={<About />} />
