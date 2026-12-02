@@ -24,7 +24,11 @@ const userSchema = new mongoose.Schema({
   },
   phoneVerified: { type: Boolean, default: false },
   passwordResetTokenHash: { type: String, default: null, select: false },
-  passwordResetExpires: { type: Date, default: null, select: false }
+  passwordResetExpires: { type: Date, default: null, select: false },
+  googleId: { type: String, default: null, sparse: true, index: true },
+  facebookId: { type: String, default: null, sparse: true, index: true },
+  microsoftId: { type: String, default: null, sparse: true, index: true },
+  authProviders: { type: [String], enum: ['password', 'google', 'facebook', 'microsoft'], default: ['password'] }
 }, { timestamps: true });
 
 export default mongoose.model('User', userSchema);

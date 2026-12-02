@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import orderRoutes from './routes/orders.js';
 import adminRoutes from './routes/admin.js';
+import passport from 'passport';
 
 const app = express();
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map(x => x.trim());
@@ -14,6 +15,7 @@ app.use(cors({ origin: (origin, callback) => {
   return callback(new Error('Not allowed by CORS'));
 }}));
 app.use(express.json({ limit: '1mb' }));
+app.use(passport.initialize());
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'ElectroHub API' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);

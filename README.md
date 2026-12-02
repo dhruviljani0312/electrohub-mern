@@ -80,3 +80,19 @@ Copy `backend/.env.example` to `backend/.env` and configure the notification var
 - Set `EMAIL_NOTIFICATIONS_ENABLED=false` to disable email delivery; order processing will continue normally.
 - Set `SMS_NOTIFICATIONS_ENABLED=true` to enable Twilio SMS delivery and configure `SMS_ACCOUNT_SID`, `SMS_AUTH_TOKEN`, and `SMS_FROM_NUMBER`.
 - SMS is delivered only to a saved phone number explicitly marked verified in the account record. Provider and network failures are recorded as notification history and never reverse an order.
+
+## 6. Google, Facebook, and Microsoft Login
+
+Configure the provider credentials in `backend/.env`:
+
+- Google: create OAuth 2.0 credentials and register `GOOGLE_CALLBACK_URL`.
+- Facebook: create a Facebook Login app and register `FACEBOOK_CALLBACK_URL`.
+- Microsoft: register an Azure App Registration and add `MICROSOFT_CALLBACK_URL` as a Web redirect URI.
+
+Local callback URLs are:
+
+- `http://localhost:5000/api/auth/google/callback`
+- `http://localhost:5000/api/auth/facebook/callback`
+- `http://localhost:5000/api/auth/microsoft/callback`
+
+For production, replace the localhost host with the public Render backend URL for all callback registrations and set `FRONTEND_URL` or `CLIENT_URL` to the Netlify URL. Social login is disabled for each provider until its matching client ID and secret are configured.

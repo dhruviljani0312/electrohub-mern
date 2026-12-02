@@ -20,6 +20,11 @@ export default function Auth({ mode = 'login' }) {
     if (user) navigate(nextUrl, { replace: true });
   }, [user, navigate, nextUrl]);
 
+  useEffect(() => {
+    const oauthError = params.get('oauth_error');
+    if (oauthError) setError(oauthError);
+  }, [params]);
+
   const submit = async (e) => {
     e.preventDefault();
     setError('');
@@ -144,6 +149,31 @@ export default function Auth({ mode = 'login' }) {
             {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
           </button>
         </form>
+
+        <div className="my-6 flex items-center gap-3">
+          <span className="h-px flex-1 bg-hairline" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">or continue with</span>
+          <span className="h-px flex-1 bg-hairline" />
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            ['google', 'Google', 'G'],
+            ['facebook', 'Facebook', 'f'],
+            ['microsoft', 'Microsoft', 'M']
+          ].map(([provider, label, mark]) => (
+            <button
+              key={provider}
+              type="button"
+              onClick={() => { window.location.assign(`${api.defaults.baseURL}/auth/${provider}`); }}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-hairline bg-white px-2 text-sm font-semibold text-slate-700 hover:border-brand hover:text-brand"
+              aria-label={`Continue with ${label}`}
+            >
+              <span className="grid h-6 w-6 place-items-center rounded-full border border-slate-200 text-xs font-bold">{mark}</span>
+              <span className="hidden sm:inline">{label}</span>
+            </button>
+          ))}
+        </div>
 
         <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
           {isRegister ? 'Already have an account?' : 'New to ElectroHub?'}{' '}

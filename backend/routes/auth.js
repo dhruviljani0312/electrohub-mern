@@ -8,9 +8,75 @@ import Product from '../models/Product.js';
 import Notification from '../models/Notification.js';
 import { protect } from '../middleware/auth.js';
 import { sendWelcomeEmail, sendPasswordResetEmail } from '../services/emailService.js';
+import passport from 'passport';
+import googleOauth from 'passport-google-oauth20';
+import facebookOauth from 'passport-facebook';
+import microsoftOauth from 'passport-microsoft';
 
 const router = express.Router();
 const tokenFor = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
+async function findOrCreateSocialUser(profile, provider) {
+  const providerField = `${provider}Id`;
+  const email = profile.emails?.[0]?.value?.trim().toLowerCase();
+  if (!email) throw new Error(`This ${provider} account did not provide a verified email address.`);
+
+  let user = await User.findOne({ [providerField]: profile.id });
+  if (!user) {
+    user = await User.findOne({ email });
+  }
+  if (!user) {
+    user = await User.create({
+      name: profile.displayName || email.split('@')[0],
+      email,
+      password: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12),
+      [providerField]: profile.id,
+      authProviders: [provider]
+    });
+  } else {
+    if (!user[providerField]) user[providerField] = profile.id;
+    if (!user.authProviders?.includes(provider)) user.authProviders.push(provider);
+    await user.save();
+  }
+  return user;
+}
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  passport.use(new googleOauth.Strategy({
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5000/api/auth/google/callback',
+    scope: ['profile', 'email']
+  }, async (_accessToken, _refreshToken, profile, done) => {
+    try { done(null, await findOrCreateSocialUser(profile, 'google')); }
+    catch (error) { done(error); }
+  }));
+}
+
+if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET) {
+  passport.use(new facebookOauth.Strategy({
+    clientID: process.env.FACEBOOK_APP_ID,
+    clientSecret: process.env.FACEBOOK_APP_SECRET,
+    callbackURL: process.env.FACEBOOK_CALLBACK_URL || 'http://localhost:5000/api/auth/facebook/callback',
+    profileFields: ['id', 'displayName', 'emails']
+  }, async (_accessToken, _refreshToken, profile, done) => {
+    try { done(null, await findOrCreateSocialUser(profile, 'facebook')); }
+    catch (error) { done(error); }
+  }));
+}
+
+if (process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET) {
+  passport.use(new microsoftOauth.Strategy({
+    clientID: process.env.MICROSOFT_CLIENT_ID,
+    clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+    callbackURL: process.env.MICROSOFT_CALLBACK_URL || 'http://localhost:5000/api/auth/microsoft/callback',
+    scope: ['user.read'],
+    tenant: 'common'
+  }, async (_accessToken, _refreshToken, profile, done) => {
+    try { done(null, await findOrCreateSocialUser(profile, 'microsoft')); }
+    catch (error) { done(error); }
+  }));
+}
 const safeUser = (user) => ({
   id: user._id,
   name: user.name,
@@ -90,6 +156,45 @@ router.post('/login', asyncHandler(async (req, res) => {
     return res.status(401).json({ message: 'Email or password is incorrect.' });
   res.json({ token: tokenFor(user._id), user: safeUser(user) });
 }));
+
+function requireOAuthProvider(provider) {
+  return (req, res, next) => {
+    if (!passport._strategy(provider)) {
+      const baseUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+      return res.redirect(`${baseUrl}/login?oauth_error=${encodeURIComponent(`${provider} login is not configured`)}`);
+    }
+    next();
+  };
+}
+
+function completeOAuth(provider) {
+  return (req, res) => {
+    if (!req.user) {
+      const baseUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+      return res.redirect(`${baseUrl}/login?oauth_error=${encodeURIComponent('Social login could not be completed')}`);
+    }
+    const baseUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+    const fragment = new URLSearchParams({
+      token: tokenFor(req.user._id),
+      provider
+    }).toString();
+    res.redirect(`${baseUrl}/oauth/callback#${fragment}`);
+  };
+}
+
+router.get('/google', requireOAuthProvider('google'), passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
+router.get('/google/callback', passport.authenticate('google', { session: false, failureRedirect: '/api/auth/oauth-failure/google' }), completeOAuth('google'));
+
+router.get('/facebook', requireOAuthProvider('facebook'), passport.authenticate('facebook', { scope: ['email'], session: false }));
+router.get('/facebook/callback', passport.authenticate('facebook', { session: false, failureRedirect: '/api/auth/oauth-failure/facebook' }), completeOAuth('facebook'));
+
+router.get('/microsoft', requireOAuthProvider('microsoft'), passport.authenticate('microsoft', { session: false, prompt: 'select_account' }));
+router.get('/microsoft/callback', passport.authenticate('microsoft', { session: false, failureRedirect: '/api/auth/oauth-failure/microsoft' }), completeOAuth('microsoft'));
+
+router.get('/oauth-failure/:provider', (req, res) => {
+  const baseUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+  res.redirect(`${baseUrl}/login?oauth_error=${encodeURIComponent(`${req.params.provider} login was cancelled or failed`)}`);
+});
 
 router.get('/me', protect, (req, res) => res.json({ user: safeUser(req.user) }));
 
